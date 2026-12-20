@@ -10,7 +10,7 @@ Run from the repository root with Node.js 24 and npm.
 - `npm run generate` writes the fixed synthetic datasets under `data/`. Reruns replace the matching files.
 - `npm test` runs Node's built-in test runner. Use `node --test tests/generate.test.js` for the output checks alone.
 - `npm run evaluate -- dev` scores the categorizer, anomaly detector and baselines on generated development statements only. The multiplier sweep is exploratory.
-- `npm run dev` starts Vite. `npm run build` targets the GitHub Pages path `/spendlens/`. The page and build entry point are planned for a later chunk.
+- `npm run dev` starts Vite with the bundled demo. `npm run build` targets the GitHub Pages path `/spendlens/`. Run both tests and the build before committing UI changes.
 
 ## Layout
 
@@ -18,7 +18,7 @@ Run from the repository root with Node.js 24 and npm.
 - `data/<seed>/<split>/statements/` holds one CSV per account. Matching JSON keys live in the adjacent `keys/` folder. Both stay out of Git and the browser.
 - `tests/` holds automated checks. Use temporary directories for file tests.
 - `docs/` holds the project decisions, scope, plan and future evaluation report.
-- Planned browser files are `index.html`, `src/main.js` and `src/style.css`. Keep shared, browser-safe analysis in `src/core/`. Only a development statement may go in `samples/`.
+- `index.html` and `src/main.js` load the page. `src/transactions.js`, `src/view.js` and `src/style.css` handle presentation. Keep shared, browser-safe analysis in `src/core/`. Only a development statement may go in `samples/`.
 - Future workflows in `.github/workflows/` should test, build and publish only `dist/`.
 
 ## Conventions

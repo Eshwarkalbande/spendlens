@@ -1,6 +1,6 @@
 # SpendLens
 
-SpendLens generates and validates synthetic statements of outgoing INR payments, suggests categories and flags unusually large payments for review. The browser app is still planned.
+SpendLens reviews synthetic statements of outgoing INR payments, suggests categories and flags unusually large payments for review.
 
 ## Run locally
 
@@ -8,6 +8,16 @@ Use Node.js 24 and npm from the repository root.
 
 ```sh
 npm ci
+npm run dev
+```
+
+Open the local URL printed by Vite. The demo loads automatically. Select a category to see its payments, then expand a description for the reasoning. **Open CSV** accepts synthetic statements only. The file is processed in tab memory. **Reset** clears the current file and filters and restores the demo.
+
+Run `npm run build` to create `dist/` for the `/spendlens/` base path. To preview that build locally, run `npm exec -- vite preview --base=/spendlens/`. No generated dataset is needed to run or build the page.
+
+## Generate and test locally
+
+```sh
 npm run generate
 npm test
 npm run evaluate -- dev
@@ -22,7 +32,7 @@ The [demo CSV](samples/demo.csv) is a complete development statement. See the [C
 - `data/4211/dev/statements/account-16.csv` contains only the five statement fields.
 - `data/4211/dev/keys/account-16.json` contains the true category, anomaly status, reason, original INR amount and underlying payee for each transaction.
 
-Match files by seed, split and account, then join on `transaction_id` within that pair. Only synthetic statement CSVs belong in the future file picker. Keep the keys local for evaluation. The entire `data/` directory is ignored by Git.
+Match files by seed, split and account, then join on `transaction_id` within that pair. Keep the keys local for evaluation. Git ignores `data/` and Vite blocks it on the dev server.
 
 ## Validate a statement
 
