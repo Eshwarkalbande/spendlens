@@ -9,7 +9,7 @@ Run from the repository root with Node.js 24 and npm.
 - `npm ci` installs the locked dependencies. Commit the lockfile with dependency changes.
 - `npm run generate` writes the fixed synthetic datasets under `data/`. Reruns replace the matching files.
 - `npm test` runs Node's built-in test runner. Use `node --test tests/generate.test.js` for the output checks alone.
-- `npm run evaluate -- dev` scores the categorizer and both baselines on generated development statements only.
+- `npm run evaluate -- dev` scores the categorizer, anomaly detector and baselines on generated development statements only. The multiplier sweep is exploratory.
 - `npm run dev` starts Vite. `npm run build` targets the GitHub Pages path `/spendlens/`. The page and build entry point are planned for a later chunk.
 
 ## Layout
