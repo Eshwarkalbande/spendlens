@@ -1,6 +1,6 @@
 # SpendLens
 
-SpendLens generates and validates synthetic statements of outgoing INR payments. The browser app and analysis rules are still planned.
+SpendLens generates and validates synthetic statements of outgoing INR payments and suggests a category for each payment. The browser app and anomaly detector are still planned.
 
 ## Run locally
 
@@ -10,6 +10,7 @@ Use Node.js 24 and npm from the repository root.
 npm ci
 npm run generate
 npm test
+npm run evaluate -- dev
 ```
 
 Tests also work without generating files first. The generator replaces its named outputs on each run. The three fixed seeds in [scripts/accounts.js](scripts/accounts.js) each produce six months of payments for 30 development, 10 validation and 10 test accounts.
@@ -28,3 +29,15 @@ Match files by seed, split and account, then join on `transaction_id` within tha
 Import `parseStatement` from [src/core/parse-statement.js](src/core/parse-statement.js) in Node or the browser. Pass file bytes (`readFileSync(path)` or `await file.arrayBuffer()`) for strict UTF-8 validation. Already decoded strings also work.
 
 Success returns `{ ok: true, transactions }` in file order with `amount_paise` replacing `amount_inr`. Failure returns only `{ ok: false, errors }`. Each error has a row, field and message. The header is row 1. Quoted multiline values stay within one record. Trailing blank lines are ignored.
+
+## Suggest categories
+
+[categorize(description)](src/core/categorize.js) returns a normalized `payee`, one of six categories in `category`, a `needsReview` flag and a `reason`. A null payee has no usable name and must never be grouped with other payments. [Payee normalization](src/core/payees.js) handles channel prefixes, marked references and known spelling variants. Unrecognized names keep their own normalized text.
+
+Exact payee matches take priority over whole words. Missing or conflicting clues give a Food guess marked for review. Food is the most frequent category across all development seeds. Other remains a spending category. The prediction code sees only the description.
+
+## Check development results
+
+After generation, `npm run evaluate -- dev` prints counts, accuracy, macro-F1, class scores and confusion matrices per seed and overall. It includes guesses and compares the rules with always choosing the development majority and with using keywords alone. The keyword baseline uses the same text cleanup and fallback without resolving aliases. Only development scoring is enabled.
+
+The first development run covered 90 synthetic accounts. The rules got 15,013 of 16,087 payments right. Of 2,862 review guesses, 1,074 incorrectly went to Food. For instance, the bare names “Blue Arch” and “BlueArch” lack a clear business clue. All 13,225 confident matches used known payees, so this run provides no evidence about the combined rules' keyword fallback on unfamiliar payees. The development data was used to write the rules.

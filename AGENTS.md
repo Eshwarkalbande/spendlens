@@ -9,11 +9,12 @@ Run from the repository root with Node.js 24 and npm.
 - `npm ci` installs the locked dependencies. Commit the lockfile with dependency changes.
 - `npm run generate` writes the fixed synthetic datasets under `data/`. Reruns replace the matching files.
 - `npm test` runs Node's built-in test runner. Use `node --test tests/generate.test.js` for the output checks alone.
+- `npm run evaluate -- dev` scores the categorizer and both baselines on generated development statements only.
 - `npm run dev` starts Vite. `npm run build` targets the GitHub Pages path `/spendlens/`. The page and build entry point are planned for a later chunk.
 
 ## Layout
 
-- `scripts/` holds account splits, generation and eventually local evaluation.
+- `scripts/` holds account splits, generation and local evaluation.
 - `data/<seed>/<split>/statements/` holds one CSV per account. Matching JSON keys live in the adjacent `keys/` folder. Both stay out of Git and the browser.
 - `tests/` holds automated checks. Use temporary directories for file tests.
 - `docs/` holds the project decisions, scope, plan and future evaluation report.

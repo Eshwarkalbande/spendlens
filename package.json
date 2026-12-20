@@ -9,6 +9,7 @@
     "dev": "vite",
     "build": "vite build --base=/spendlens/",
     "generate": "node scripts/generate.js",
+    "evaluate": "node scripts/evaluate.js",
     "test": "node --test"
   },
   "dependencies": {
