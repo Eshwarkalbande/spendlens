@@ -1,0 +1,20 @@
+{
+  "name": "spendlens",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build --base=/spendlens/",
+    "generate": "node scripts/generate.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "papaparse": "^5.7.2"
+  },
+  "devDependencies": {
+    "vite": "^8.4.4"
+  }
+}
