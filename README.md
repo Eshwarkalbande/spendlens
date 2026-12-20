@@ -1,6 +1,6 @@
 # SpendLens
 
-SpendLens generates and validates synthetic statements of outgoing INR payments and suggests a category for each payment. The browser app and anomaly detector are still planned.
+SpendLens generates and validates synthetic statements of outgoing INR payments, suggests categories and flags unusually large payments for review. The browser app is still planned.
 
 ## Run locally
 
@@ -35,6 +35,14 @@ Success returns `{ ok: true, transactions }` in file order with `amount_paise` r
 [categorize(description)](src/core/categorize.js) returns a normalized `payee`, one of six categories in `category`, a `needsReview` flag and a `reason`. A null payee has no usable name and must never be grouped with other payments. [Payee normalization](src/core/payees.js) handles channel prefixes, marked references and known spelling variants. Unrecognized names keep their own normalized text.
 
 Exact payee matches take priority over whole words. Missing or conflicting clues give a Food guess marked for review. Food is the most frequent category across all development seeds. Other remains a spending category. The prediction code sees only the description.
+
+## Flag unusually large payments
+
+Call [detectAnomalies(transactions, options)](src/core/detect-anomalies.js) once per parsed statement. It returns decisions in chronological order, keyed by `transaction_id`. Equal instants use ascending transaction ID order for display. The detector scores every tied payment before adding any of them to history, even when the timestamps use different offsets.
+
+**The defaults are placeholders.** `minHistory` is 3 earlier payments and `multiplier` is 3. Choose the final settings on validation data in the test stage. A shorter history gives `insufficient history` and no flag. Missing payee names never share history.
+
+The detector flags only amounts strictly above the multiplier times the median of earlier payments to that normalized payee. It averages the middle pair for an even count without rounding. Each flag explains the current amount, earlier count, median, multiplier and cutoff. Previously flagged payments stay in history at their visible amounts. A flag asks for review and says nothing about fraud.
 
 ## Check development results
 
