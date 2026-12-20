@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import test from 'node:test'
+import { analyzeStatement, filterRows, formatINR } from '../src/core/statement.js'
+
+const header = 'transaction_id,timestamp,description,channel,amount_inr'
+const sample = readFileSync(new URL('../samples/demo.csv', import.meta.url))
+
+test('each category and its guesses reconcile with the payments shown by the filters', () => {
+  const { breakdown, rows, total, flags, insufficient } = analyzeStatement(sample)
+  assert.equal(breakdown.length, 6)
+  assert.equal(total, 29826020n)
+  assert.equal(breakdown.reduce((sum, bucket) => sum + bucket.amount, 0n), total)
+  for (const { category, amount, guessed, count } of breakdown) {
+    const sum = status => filterRows(rows, { category, status })
+      .reduce((value, row) => value + BigInt(row.amount_paise), 0n)
+    assert.equal(filterRows(rows, { category }).length, count)
+    assert.equal(sum(), amount)
+    assert.equal(sum('guesses'), guessed)
+  }
+  assert.equal(breakdown.find(item => item.category === 'Food').guessed, 9487518n)
+  assert.deepEqual(filterRows(rows, { status: 'flagged' }), flags)
+  assert.ok(flags.length > 0 && flags.every(row => row.explanation))
+  assert.equal(filterRows(rows, { status: 'insufficient history' }).length, insufficient)
+  assert.equal(filterRows(rows, { category: 'Travel', search: ' MINT KITE ', status: 'flagged' }).length, 1)
+})
+
+test('newest first uses actual instants, joins decisions by ID and treats descriptions as text', () => {
+  const input = [header,
+    'a,2026-04-01T13:00:00+05:30,Glowgrid Pwr,CARD,10.20',
+    'b,2026-04-01T09:00:00Z,Glowgrid Power,UPI,0.01',
+    'c,2026-04-01T08:00:00Z,<b>name</b>,NEFT,100.00',
+  ].join('\n')
+  const { rows, flags, insufficient } = analyzeStatement(input)
+  assert.deepEqual(rows.map(row => [row.transaction_id, row.historyCount]), [['b', 1], ['c', 0], ['a', 0]])
+  assert.equal(rows[1].description, '<b>name</b>')
+  assert.equal(rows[1].needsReview, true)
+  assert.equal(insufficient, 3)
+  assert.deepEqual(flags, [])
+  assert.deepEqual(filterRows(rows, { category: 'Food', status: 'flagged' }), [])
+})
+
+test('rupee totals stay exact beyond the safe integer range and format with Indian grouping', () => {
+  const input = [header,
+    'a,2026-04-01T12:00Z,Star Cinema,CARD,90071992547409.91',
+    'b,2026-04-02T12:00Z,Star Cinema,CARD,1.12',
+  ].join('\n')
+  const { total, breakdown } = analyzeStatement(input)
+  assert.equal(total, 9007199254741103n)
+  assert.equal(formatINR(total), '₹9,00,71,99,25,47,411.03')
+  assert.equal(formatINR(breakdown[0].guessed), '₹0.00')
+  assert.equal(formatINR(1), '₹0.01')
+})
+
+test('bad input returns only parser diagnostics, with no old or partial results', () => {
+  const result = analyzeStatement(sample.toString() + 'broken,row\n')
+  assert.deepEqual(Object.keys(result).sort(), ['errors', 'ok'])
+  assert.equal(result.ok, false)
+  assert.ok(result.errors.some(error => error.row === 129 && error.field === 'amount_inr'))
+})
