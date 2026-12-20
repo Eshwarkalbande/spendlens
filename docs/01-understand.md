@@ -4,7 +4,7 @@ Someone reviewing a month of UPI and bank payments wants to answer two questions
 
 SpendLens should turn a synthetic statement into a spending breakdown and a short list of payments to review. A flag means the payment looks unusual in context. It says nothing about whether the payment was authorized.
 
-The project constraints are a solo build in about a month, synthetic data only, and a public GitHub repository with tests and a live demo. The user stories, scope choices and data design below are **working assumptions**. We have no user interviews, measured results or agreed performance targets yet.
+The project constraints are a solo build in about a month, synthetic data only, and a public GitHub repository with tests and a live demo. The user stories and data design are **working assumptions**. The confirmed MVP decisions appear at the end. We have no user interviews, measured results or agreed numeric targets yet.
 
 ## Who might use it?
 
@@ -78,7 +78,7 @@ Also show category counts, per-category scores, a confusion matrix, and counts o
 
 Report undefined metrics explicitly. For example, precision is undefined with no flags and recall is undefined with no injections. If a category has no test examples, mark the coverage gap and rebuild the evaluation set before claiming a full macro-F1. If a represented category is never predicted, its F1 is zero.
 
-**Success criteria are still open.** Compare results with the baselines across several seeds and inspect errors. Decide how many false alarms and missed events are acceptable using validation examples before opening the final test results. No numeric target has been agreed.
+**Prioritize anomaly precision.** On validation data, favour settings that reduce false alarms and check how many planted events they miss. Report both precision and recall. Compare results with the baselines across several seeds and inspect errors. No numeric target has been agreed.
 
 ## Risks and checks
 
@@ -91,10 +91,10 @@ Report undefined metrics explicitly. For example, precision is undefined with no
 | A public upload box attracts real statements. | Lead with the sample, state the synthetic-only scope beside the upload control and test that no transaction content is transmitted. |
 | Synthetic results overstate usefulness. | Describe the generator and its limitations in the demo. Make no accuracy claims about real bank statements. |
 
-## What still needs a decision?
+## Confirmed MVP decisions
 
-- Does “unusual” initially mean a larger-than-usual payment to a familiar payee, or would repeated charges be more valuable to the intended user?
-- Is a single outgoing-payment format enough for the demo? Should payments to friends for shared expenses be included?
-- How much history should a payee need, and which is more frustrating for a user, an unnecessary flag or a missed surprise? Review sample timelines before choosing a threshold.
+- **Unusual payments.** Use a rule to flag a payment only when it is much larger than usual for that same payee. Compare it only with payments made earlier to that payee. For new payees and anyone below the minimum history requirement, show “insufficient history” and leave the payment unflagged, regardless of amount. Defer alerts for large first payments and model-based detection.
+- **Transaction scope.** Include outgoing payments only. Exclude payments to friends for shared expenses.
+- **False alarms and tuning.** Prioritize precision over recall to limit false alarms, and report both metrics. Choose the minimum number of earlier payments and the amount threshold on validation data. Freeze both before evaluating on the final test set.
 
 The [decision log](00-decisions.md) records the rationale for starting here.
