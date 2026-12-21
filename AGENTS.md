@@ -20,7 +20,7 @@ Run from the repository root with Node.js 24.4.0 or later in the 24.x series and
 - `tests/` holds automated checks. Use temporary directories for file tests.
 - `docs/` holds the decisions, scope, plan, regression checks, validation and freeze records, final report, captured output and build story.
 - `index.html` and `src/main.js` load the page. `src/import.js` limits browser file reads and error previews. `src/transactions.js`, `src/view.js` and `src/style.css` handle presentation. Keep shared, browser-safe analysis in `src/core/`. Only a development statement may go in `samples/`.
-- Future workflows in `.github/workflows/` should test, build and publish only `dist/`.
+- [The Pages workflow](.github/workflows/pages.yml) runs tests and builds on pushes to `master` or manual runs. Only `master` can publish `dist/`.
 
 ## Conventions
 
