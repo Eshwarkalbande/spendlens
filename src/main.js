@@ -2,7 +2,7 @@ import demo from '../samples/demo.csv?raw'
 import { analyzeStatement, formatINR } from './core/statement.js'
 import { errorPreview, readCsv } from './import.js'
 import { createLedger } from './transactions.js'
-import { categoryLabel, dateLabel, element, get, icon, paymentCount } from './view.js'
+import { categoryLabel, dateLabel, element, get, icon, paymentCount, periodLabel } from './view.js'
 
 let statement
 let revision = 0
@@ -87,10 +87,7 @@ function display(input, source) {
 
   statement = result
   const rows = result.rows
-  const start = dateLabel(rows.at(-1))
-  const end = dateLabel(rows[0])
-  const period = start === end ? start : start + ' – ' + end
-  get('period').append(icon('calendar'), period, element('span', '', paymentCount(rows.length)))
+  get('period').append(icon('calendar'), periodLabel(rows), element('span', '', paymentCount(rows.length)))
   renderBreakdown(result)
   renderReview(result)
   ledger.render()

@@ -26,8 +26,19 @@ const dates = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
 })
 
-export function dateLabel(row) {
+function localDate(row) {
   return dates.format(new Date(row.timestamp.replace(/([+-]\d\d)(\d\d)$/, '$1:$2')))
+}
+
+export function dateLabel(row) {
+  return localDate(row) + ' IST'
+}
+
+export function periodLabel(rows) {
+  const start = localDate(rows.at(-1))
+  const end = localDate(rows[0])
+  const range = start === end ? start : start + ' – ' + end
+  return range + ' · India Standard Time (IST)'
 }
 
 export function categoryLabel(category) {

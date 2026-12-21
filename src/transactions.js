@@ -44,7 +44,7 @@ function appendPayment(row, index) {
   if (row.status === 'insufficient history') {
     details.append(element('p', '', 'Too few earlier payments to this payee for an amount check.'))
   }
-  details.append(element('p', 'meta', row.timestamp + ' · ' + row.transaction_id))
+  details.append(element('p', 'meta', 'Original timestamp ' + row.timestamp + ' · ' + row.transaction_id))
   detail.append(details)
   get('payments').append(tr, detail)
 }

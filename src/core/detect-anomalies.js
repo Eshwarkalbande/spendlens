@@ -130,22 +130,24 @@ export function detectAnomalies(transactions, options = {}) {
   const ordered = transactions.map(orderKey).sort((a, b) =>
     compareInstant(a, b) || compareText(a.transaction.transaction_id, b.transaction.transaction_id))
   const history = new Map()
-  const results = []
+  const results = new Array(ordered.length)
   for (let start = 0; start < ordered.length;) {
     let end = start + 1
     while (end < ordered.length && compareInstant(ordered[start], ordered[end]) === 0) end++
 
-    for (let i = start; i < end; i++) {
-      const { transaction_id, description, amount_paise } = ordered[i].transaction
+    // Presentation can reverse the batches while preserving their internal ID order.
+    const outputStart = options.newestFirst ? ordered.length - end : start
+    for (let i = 0; i < end - start; i++) {
+      const { transaction_id, description, amount_paise } = ordered[start + i].transaction
       const payee = normalizePayee(description)
       const decision = assess(amount_paise, history.get(payee), settings)
-      results.push({ transaction_id, payee, ...decision })
+      results[outputStart + i] = { transaction_id, payee, ...decision }
     }
-    for (let i = start; i < end; i++) {
-      const { payee } = results[i]
+    for (let i = 0; i < end - start; i++) {
+      const { payee } = results[outputStart + i]
       if (payee === null) continue
       if (!history.has(payee)) history.set(payee, new PayeeHistory())
-      history.get(payee).push(ordered[i].transaction.amount_paise)
+      history.get(payee).push(ordered[start + i].transaction.amount_paise)
     }
     start = end
   }

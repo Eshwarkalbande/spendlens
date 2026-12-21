@@ -52,7 +52,9 @@ Exact payee matches take priority over whole words. Missing or conflicting clues
 
 ## Flag unusually large payments
 
-Call [detectAnomalies(transactions, options)](src/core/detect-anomalies.js) once per parsed statement. It returns decisions in chronological order, keyed by `transaction_id`. Equal instants use ascending transaction ID order for display. The detector scores every tied payment before adding any of them to history, even when the timestamps use different offsets.
+Call [detectAnomalies(transactions, options)](src/core/detect-anomalies.js) once per parsed statement. It returns decisions in chronological order by default. The ledger uses `newestFirst: true`. Both orders keep transaction IDs ascending within equal instants. The detector scores every tied payment before adding any of them to history, even when the timestamps use different offsets.
+
+The date range, ledger and flags show India Standard Time (IST, UTC+05:30). Expanding a payment shows the original timestamp and offset from the CSV. The two dates can differ near midnight.
 
 The [frozen settings](src/core/settings.js) require 3 earlier payments and a 3× multiplier. A shorter history gives `insufficient history` and no flag. Missing payee names never share history.
 

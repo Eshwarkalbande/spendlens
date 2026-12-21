@@ -19,8 +19,7 @@ export function analyzeStatement(input) {
   ]))
   let total = 0n
   let insufficient = 0
-  // Reverse the detector's chronological ordering, including its ID tie-break.
-  const rows = detectAnomalies(parsed.transactions).reverse().map(decision => {
+  const rows = detectAnomalies(parsed.transactions, { newestFirst: true }).map(decision => {
     const row = byId.get(decision.transaction_id)
     const suggestion = categorize(row.description)
     const bucket = totals.get(suggestion.category)

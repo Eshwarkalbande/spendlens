@@ -59,6 +59,19 @@ test('newest first uses actual instants, joins decisions by ID and treats descri
   assert.deepEqual(filterRows(rows, { category: 'Food', status: 'flagged' }), [])
 })
 
+test('newest-first display keeps IDs ascending within exact ties across offsets', () => {
+  const input = [header,
+    'z,2026-04-01T10:00:00.1Z,Cafe,UPI,1.00',
+    'b,2026-04-01T10:00:00.1001Z,Cafe,UPI,2.00',
+    'a,2026-04-01T15:30:00.100+0530,Cafe,UPI,3.00',
+    'c,2026-04-01T10:00:00.10010Z,Cafe,UPI,4.00',
+  ].join('\n')
+  const { rows } = analyzeStatement(input)
+  assert.deepEqual(rows.map(row => [row.transaction_id, row.historyCount]), [
+    ['b', 2], ['c', 2], ['a', 0], ['z', 0],
+  ])
+})
+
 test('rupee totals stay exact beyond the safe integer range and format with Indian grouping', () => {
   const input = [header,
     'a,2026-04-01T12:00Z,Star Cinema,CARD,90071992547409.91',
