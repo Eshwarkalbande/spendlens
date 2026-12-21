@@ -58,10 +58,14 @@ The detector flags only amounts strictly above the multiplier times the median o
 
 ## Check development results
 
-After generation, `npm run evaluate -- dev` prints counts, accuracy, macro-F1, class scores and confusion matrices per seed and overall. It includes guesses and compares the rules with always choosing the development majority and with using keywords alone. The keyword baseline uses the same text cleanup and fallback without resolving aliases. Only development scoring is enabled.
+After generation, `npm run evaluate -- dev` prints counts, accuracy, macro-F1, class scores and confusion matrices per seed and overall. It includes guesses and compares the rules with always choosing the development majority and with using keywords alone. The keyword baseline uses the same text cleanup and fallback without resolving aliases.
 
 The same command reports anomaly precision, recall, true flags, false flags, misses and insufficient history. It compares 2×, 3× and 4× medians with a fixed amount-only baseline that flags payments strictly above ₹5,000. **This sweep is exploratory. The baseline cutoff is also a placeholder for validation.** Injections with insufficient history count as misses. A zero denominator prints as `undefined`.
 
 The first development run covered 90 synthetic accounts. The rules got 15,013 of 16,087 payments right. Of 2,862 review guesses, 1,074 incorrectly went to Food. For instance, the bare names “Blue Arch” and “BlueArch” lack a clear business clue. All 13,225 confident matches used known payees, so this run provides no evidence about the combined rules' keyword fallback on unfamiliar payees. The development data was used to write the rules.
 
 At the 3× placeholder, the detector found 176 of 313 injections and raised 45 false flags. A separate check of development labels after prediction traced all 45 to planned appliance purchases. Of 137 misses, 49 had fewer than three earlier payments even for the underlying payee, 57 lost history because aliases stayed separate, and 31 did not exceed the cutoff. For example, “Liltbeam” and “Liltbeam Fiber” currently have separate histories.
+
+## Reproduce validation
+
+With the validation files in place, run `npm run evaluate -- validation`. This compares the unchanged categorizer with both baselines and applies the [precommitted rule](docs/04-validation-rule.md) separately to the payee and amount-only candidates. The [validation tables](docs/05-validation-results.md) show the precision and recall tradeoff. App defaults remain unchanged and final test scoring is disabled.

@@ -50,10 +50,10 @@ test('out-of-order payments retain the correct predictions before joining shuffl
 
 test('the evaluation command refuses other splits and extra arguments before reading files', () => {
   const script = fileURLToPath(new URL('../scripts/evaluate.js', import.meta.url))
-  for (const args of [['validation'], ['test'], ['dev', 'test']]) {
+  for (const args of [[], ['test'], ['dev', 'test'], ['validation', 'extra'], ['../test']]) {
     const result = spawnSync(process.execPath, [script, ...args], { encoding: 'utf8' })
     assert.equal(result.status, 1)
-    assert.match(result.stderr, /Only development scoring is enabled/)
+    assert.match(result.stderr, /Only dev and validation scoring are enabled/)
     assert.equal(result.stdout, '')
   }
 })
