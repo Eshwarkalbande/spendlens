@@ -110,3 +110,16 @@ test('invalid UTF-8 bytes are diagnosed at the affected field', () => {
   bytes[bytes.indexOf('M'.charCodeAt(0))] = 0xff
   assert.match(invalid(bytes, 2, 'description').message, /UTF-8/)
 })
+
+test('a literal replacement character cannot hide a later invalid byte', () => {
+  const text = withField('description', '"Caf\uFFFD,\nKiosk"') +
+    '\ntx_b,2026-04-01T09:00Z,Shop,CARD,2.00'
+  const bytes = new TextEncoder().encode(text)
+  assert.equal(parseStatement(bytes).transactions[0].description, 'Caf\uFFFD,\nKiosk')
+  bytes[bytes.lastIndexOf(0x43)] = 0xff // C in CARD
+  const original = bytes.slice()
+  assert.match(invalid(bytes.buffer, 3, 'channel').message, /UTF-8/)
+  const padded = Uint8Array.of(0xff, ...bytes, 0xff)
+  assert.match(invalid(padded.subarray(1, -1), 3, 'channel').message, /UTF-8/)
+  assert.deepEqual(bytes, original)
+})

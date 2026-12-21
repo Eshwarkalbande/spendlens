@@ -73,9 +73,16 @@ export function parseStatement(input) {
     try {
       text = new TextDecoder('utf-8', { fatal: true }).decode(input)
     } catch {
-      // Locate the damaged field for diagnostics only. Never accept this file.
+      // In a diagnostic copy, mask literal U+FFFD sequences so only decoding
+      // errors produce a replacement character. Leave CSV boundaries intact.
       invalidEncoding = true
-      text = new TextDecoder().decode(input)
+      const bytes = new Uint8Array(input.buffer ?? input, input.byteOffset, input.byteLength).slice()
+      for (let i = 0; i < bytes.length - 2; i++) {
+        if (bytes[i] === 0xef && bytes[i + 1] === 0xbf && bytes[i + 2] === 0xbd) {
+          bytes.fill(0x3f, i, i + 3)
+        }
+      }
+      text = new TextDecoder().decode(bytes)
     }
   }
   // Remove blank lines before parsing so a quoted empty record still fails.
