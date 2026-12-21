@@ -44,20 +44,19 @@ selection of ₹2,000.
   Use the existing files. The generator unit tests use separate fixture
   seeds that never enter the study.
 
-## Final run, reserved for the scoring chunk
+## Completed final run
 
-From the repository root with Node 24 and the locked dependencies, run once
-when authorized.
+The [single held-out run](07-evaluation.md#run-record) is complete. The command
+below records how it ran at `4039a10`. Do not repeat it.
 
 ```sh
 npm run evaluate -- test
 ```
 
-This command was prepared at freeze and has **not been run**. It accepts no
-extra arguments. Score all 30 held-out files with only the frozen settings.
-Do not sweep candidates, refit a baseline or tune from test errors. Record
-the Git revision of the run. Keep the validation override visible alongside
-the final results.
+The command accepts no extra arguments. It scored all 30 held-out files
+with only the frozen settings. The report records the Git revision and the
+validation override. Do not sweep candidates, refit a baseline or tune from
+test errors.
 
 Only the five visible CSV fields reach prediction. Reset history for each
 statement. After predicting all its rows, join that file's key one-to-one by

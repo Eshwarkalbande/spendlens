@@ -2,6 +2,8 @@
 
 SpendLens reviews synthetic statements of outgoing INR payments, suggests categories and flags unusually large payments for review.
 
+**Final scoring is complete.** The [evaluation report](docs/07-evaluation.md) covers the single held-out run at `4039a10`, including its limitations. The [captured output](docs/07-test-output.txt) is available for checking the published numbers without repeating the run.
+
 ## Run locally
 
 Use Node.js 24 and npm from the repository root.
@@ -70,4 +72,4 @@ At the 3× placeholder, the detector found 176 of 313 injections and raised 45 f
 
 With the validation files in place, run `npm run evaluate -- validation`. This compares the unchanged categorizer with both baselines and applies the [precommitted rule](docs/04-validation-rule.md) separately to the payee and amount-only candidates. The [validation tables](docs/05-validation-results.md) show the original selection.
 
-After validation the owner chose 3 earlier payments and 3× the median for better recall, overriding the rule's 5 and 2× selection. The [freeze record](docs/06-freeze.md) documents that decision, the accepted ₹2,000 baseline and the separate final scoring procedure.
+After validation the owner chose 3 earlier payments and 3× the median for better recall, overriding the rule's 5 and 2× selection. The [freeze record](docs/06-freeze.md) documents that decision and the accepted ₹2,000 baseline. See the [final results](docs/07-evaluation.md) for the completed run.

@@ -1,8 +1,8 @@
 # Stage 4 · Synthetic validation results
 
-Run `npm run evaluate -- validation` from the repository root with the existing validation files. The command reports each seed and pooled results, including per-category scores and confusion matrices. It reads only the validation statements and their keys. No test scoring is enabled.
+Run `npm run evaluate -- validation` from the repository root with the existing validation files. The command reports each seed and pooled results, including per-category scores and confusion matrices. It reads only the validation statements and their keys. The [final evaluation](07-evaluation.md) was completed separately.
 
-The [selection rule](04-validation-rule.md) was committed separately in `23e8c26` before scoring. The comparison covers 30 accounts, 5,285 payments and 99 injected increases. These are tuning results on synthetic data. The app defaults and categorizer are unchanged. Nothing is frozen.
+The [selection rule](04-validation-rule.md) was committed separately in `23e8c26` before scoring. The comparison covers 30 accounts, 5,285 payments and 99 injected increases. These are tuning results on synthetic data. Validation left the app defaults and categorizer unchanged. The [freeze](06-freeze.md) followed validation.
 
 ## What the rule picked
 

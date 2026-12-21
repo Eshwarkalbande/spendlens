@@ -12,6 +12,8 @@
 
 **After scoring.** The running median optimization and the fix for channel words in merchant names came after the single held-out run. All numbers in this report belong to commit `4039a10`.
 
+**Input verification limit.** The freeze recorded the generator version and seeds. The run used local statements and answer keys without recording file hashes. Matching transaction IDs confirms that predictions and labels pair up, but cannot detect an edited amount or label under the same ID. The saved output supports checking the reported arithmetic. It cannot independently establish the exact file contents used for scoring.
+
 The working tree was clean at freeze commit `4039a108a19ceba8819e07cf53afec84390bad67`. All 56 tests passed under Node 24.14.1 before the single `npm run evaluate -- test` invocation. The command exited successfully. The [captured output](07-test-output.txt) is the source for every test table below. Checks against that output reconciled per-seed counts with the pooled results and the class tables with their confusion matrices.
 
 **Owner override after validation, before test scoring.** The [selection rule](04-validation-rule.md) picked five prior payments and 2× the median. The owner chose three prior payments and 3× because it caught 18 more injections at the cost of five additional false flags on [validation](05-validation-results.md). The owner accepted the rule's ₹2,000.00 amount-only cutoff. The [freeze](06-freeze.md) records that decision. Only the frozen settings were scored on the held-out accounts. There was no test-set sweep or retuning.
