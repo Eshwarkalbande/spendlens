@@ -1,5 +1,6 @@
 import demo from '../samples/demo.csv?raw'
 import { analyzeStatement, formatINR } from './core/statement.js'
+import { errorPreview, readCsv } from './import.js'
 import { createLedger } from './transactions.js'
 import { categoryLabel, dateLabel, element, get, icon, paymentCount } from './view.js'
 
@@ -70,13 +71,16 @@ function display(input, source) {
   const result = analyzeStatement(input)
   get('source').textContent = source
   if (!result.ok) {
+    const { issues, summary } = errorPreview(result.errors)
     const list = element('ul')
-    for (const { row, field, message } of result.errors) {
+    for (const { row, field, message } of issues) {
       const issue = element('li')
       issue.append(element('strong', '', `Row ${row} · ${field}`), ' — ' + message)
       list.append(issue)
     }
-    get('errors').replaceChildren(element('h2', '', 'Check your CSV and open it again'), list)
+    get('errors').replaceChildren(element('h2', '', 'Check your CSV and open it again'))
+    if (summary) get('errors').append(element('p', '', summary))
+    get('errors').append(list)
     get('errors').hidden = false
     return
   }
@@ -110,8 +114,15 @@ get('file').addEventListener('change', async event => {
   const current = revision
   get('source').textContent = 'Reading CSV…'
   try {
-    const bytes = await file.arrayBuffer()
-    if (current === revision) display(bytes, 'Local statement')
+    const { bytes, error } = await readCsv(file)
+    if (current !== revision) return
+    if (error) {
+      get('source').textContent = 'Local statement'
+      get('errors').textContent = error
+      get('errors').hidden = false
+      return
+    }
+    display(bytes, 'Local statement')
   } catch {
     if (current !== revision) return
     clearStatement()
