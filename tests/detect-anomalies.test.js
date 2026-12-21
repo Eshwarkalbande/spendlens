@@ -29,6 +29,22 @@ test('strictly above the cutoff flags, equality and one paisa below do not', () 
   }
 })
 
+test('a 10,000-payment history stays fast and flags only the hundredfold spikes', () => {
+  const rows = Array.from({ length: 10000 }, (_, i) => {
+    const amount = 10000 + (i * 1709) % 9000
+    const time = new Date(Date.UTC(2026, 0, 1, 0, i * 20)).toISOString()
+    return payment(i + 1, (i + 1) % 100 === 0 ? amount * 100 : amount, 'Cafe', time)
+  })
+  const start = performance.now()
+  const decisions = detectAnomalies(rows)
+  const elapsed = performance.now() - start
+  assert.deepEqual(decisions.filter(row => row.flagged).map(row => row.transaction_id),
+    Array.from({ length: 100 }, (_, i) => String((i + 1) * 100)))
+  assert.equal(decisions.at(-1).historyCount, rows.length - 1)
+  // A generous regression limit for repeated full-history sorts, not a UI latency target.
+  assert.ok(elapsed < 2000, `Detection took ${Math.round(elapsed)} ms`)
+})
+
 test('even medians, decimal multipliers and large amounts preserve exact boundaries', () => {
   const options = { minHistory: 2, multiplier: 2.5 }
   // 100.5 paise × 2.5 = 251.25 paise.

@@ -38,21 +38,81 @@ function settingsFor({ minHistory = detectorDefaults.minHistory, multiplier = de
   return { minHistory, multiplier, factor: BigInt(whole + fraction), places: fraction.length }
 }
 
+class Heap {
+  values = []
+
+  constructor(before) {
+    this.before = before
+  }
+
+  get size() { return this.values.length }
+  get top() { return this.values[0] }
+
+  push(value) {
+    const values = this.values
+    let i = values.length
+    while (i > 0) {
+      const parent = Math.floor((i - 1) / 2)
+      if (!this.before(value, values[parent])) break
+      values[i] = values[parent]
+      i = parent
+    }
+    values[i] = value
+  }
+
+  pop() {
+    const values = this.values
+    const top = values[0]
+    const last = values.pop()
+    if (!values.length) return top
+    let i = 0
+    while (2 * i + 1 < values.length) {
+      let child = 2 * i + 1
+      if (child + 1 < values.length && this.before(values[child + 1], values[child])) child++
+      if (!this.before(values[child], last)) break
+      values[i] = values[child]
+      i = child
+    }
+    values[i] = last
+    return top
+  }
+}
+
+// The lower half holds the extra value for odd counts. Its maximum and the
+// upper half's minimum give the middle pair without sorting history again.
+class PayeeHistory {
+  lower = new Heap((a, b) => a > b)
+  upper = new Heap((a, b) => a < b)
+
+  get length() { return this.lower.size + this.upper.size }
+
+  push(amount) {
+    const { lower, upper } = this
+    if (!lower.size || amount <= lower.top) lower.push(amount)
+    else upper.push(amount)
+    if (lower.size > upper.size + 1) upper.push(lower.pop())
+    else if (upper.size > lower.size) lower.push(upper.pop())
+  }
+
+  medianTenths() {
+    const { lower, upper } = this
+    const right = lower.size === upper.size ? upper.top : lower.top
+    return (BigInt(lower.top) + BigInt(right)) * 5n
+  }
+}
+
 // Only the current visible amount and this payee's strictly earlier amounts
 // enter the comparison. Never round an even median or a fractional cutoff.
 function assess(amount, earlier, settings) {
-  const historyCount = earlier.length
+  const historyCount = earlier?.length ?? 0
   const { minHistory, multiplier, factor, places } = settings
   if (historyCount < minHistory) {
     return { historyCount, flagged: false, status: 'insufficient history', explanation: null }
   }
 
-  const sorted = earlier.toSorted((a, b) => a - b)
-  const lower = sorted[Math.floor((historyCount - 1) / 2)]
-  const upper = sorted[Math.floor(historyCount / 2)]
   // Tenths of a paisa represent half-paisa medians exactly. BigInt also
   // avoids overflow when adding two large but valid integer amounts.
-  const median = (BigInt(lower) + BigInt(upper)) * 5n
+  const median = earlier.medianTenths()
   const cutoff = median * factor
   const flagged = BigInt(amount) * 10n ** BigInt(places + 1) > cutoff
   const explanation = flagged
@@ -78,13 +138,13 @@ export function detectAnomalies(transactions, options = {}) {
     for (let i = start; i < end; i++) {
       const { transaction_id, description, amount_paise } = ordered[i].transaction
       const payee = normalizePayee(description)
-      const decision = assess(amount_paise, history.get(payee) ?? [], settings)
+      const decision = assess(amount_paise, history.get(payee), settings)
       results.push({ transaction_id, payee, ...decision })
     }
     for (let i = start; i < end; i++) {
       const { payee } = results[i]
       if (payee === null) continue
-      if (!history.has(payee)) history.set(payee, [])
+      if (!history.has(payee)) history.set(payee, new PayeeHistory())
       history.get(payee).push(ordered[i].transaction.amount_paise)
     }
     start = end
