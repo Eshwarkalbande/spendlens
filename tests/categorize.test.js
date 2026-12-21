@@ -16,6 +16,19 @@ test('case, punctuation, channel prefixes, marked references and known typos nor
   }
 })
 
+test('channel words in merchant names survive unless explicitly separated as prefixes', () => {
+  for (const word of ['Card', 'UPI', 'NEFT']) {
+    const merchant = word.toLowerCase() + ' palace'
+    assert.equal(normalizePayee(word + ' Palace'), merchant)
+    assert.equal(normalizePayee(word + '-Palace'), merchant)
+    assert.equal(normalizePayee(word + '/Palace'), 'palace')
+    assert.equal(normalizePayee(word + ': Palace'), 'palace')
+    assert.equal(normalizePayee(word + '  -  Palace  #ABC'), 'palace')
+    assert.equal(normalizePayee(word), null)
+    assert.equal(normalizePayee(word + ' #ABC'), null)
+  }
+})
+
 test('similar merchants stay distinct across and within categories', () => {
   const expected = [
     ['Mint Kte Cafe', 'Food'], ['MintKite Cab', 'Travel'], ['Blu Arch Rent', 'Rent'],

@@ -84,6 +84,18 @@ test('equivalent offsets tie, IDs order output only, and later rows see the enti
   assert.match(decisions[3].explanation, /₹50\.50/)
 })
 
+test('Card Palace cannot borrow the history of Palace', () => {
+  const rows = [
+    payment(1, 1000, 'Palace'), payment(2, 1000, 'UPI/Palace'),
+    payment(3, 1000, 'Palace'), payment(4, 5000, 'Card Palace'),
+    payment(5, 5000, 'UPI/Card Palace'), payment(6, 5000, 'Palace'),
+  ]
+  const decisions = detectAnomalies(rows)
+  assert.deepEqual(decisions.map(row => row.historyCount), [0, 1, 2, 0, 1, 3])
+  assert.equal(decisions[3].status, 'insufficient history')
+  assert.deepEqual(decisions.filter(row => row.flagged).map(row => row.transaction_id), ['6'])
+})
+
 test('short histories, one-off payees and missing names cannot flag or borrow other histories', () => {
   const rows = [
     ...bills, payment(4, 9000000, 'Sparkfern Energy'), payment(5, 10, 'CARD/#123'),

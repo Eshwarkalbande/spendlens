@@ -25,10 +25,13 @@ register('Other', 'cloudpip cinema', 'cloud pip cine')
 // Shared with the keyword baseline. Never strip arbitrary merchant numbers.
 export function cleanDescription(description) {
   return description.normalize('NFKC').toLowerCase().trim()
-    .replace(/^(?:upi|card|neft)(?:[^\p{L}\p{M}\p{N}#]+|$)/u, '')
+    // Require a slash, colon or spaced dash. "Card Palace" is a merchant name.
+    .replace(/^(?:upi|card|neft)(?:\s*[/:]\s*|\s+-(?:\s+|$))/, '')
     .replace(/(?:^|[\s,/-])(?:ref(?:erence)?[\s.:#-]+|#\s*)[a-z0-9]+$/, '')
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim()
+    // A channel alone, possibly followed by a reference, supplies no payee.
+    .replace(/^(?:upi|card|neft)$/, '')
 }
 
 // null means there is no payee to group. Unfamiliar names keep their own key.
