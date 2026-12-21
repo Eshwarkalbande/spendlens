@@ -1,7 +1,7 @@
 import { normalizePayee } from './payees.js'
+import { detectorDefaults } from './settings.js'
 
-// Placeholders only. Choose both on validation data in the test stage.
-export const detectorDefaults = Object.freeze({ minHistory: 3, multiplier: 3 })
+export { detectorDefaults }
 
 function compareText(a, b) {
   return a < b ? -1 : a > b ? 1 : 0

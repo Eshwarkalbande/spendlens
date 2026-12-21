@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { accountsFor, seeds } from '../scripts/accounts.js'
+import { accountsFor } from '../scripts/accounts.js'
+import { fixtureSeeds as seeds } from './fixture-seeds.js'
 import { generateHistory, ordinaryHistory } from '../scripts/history.js'
 
 const accounts = seeds.flatMap(accountsFor)

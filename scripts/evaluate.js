@@ -1,20 +1,27 @@
 import { readFileSync } from 'node:fs'
 import { parseStatement } from '../src/core/parse-statement.js'
 import { categories, categorize, categorizeByKeyword, developmentDefault } from '../src/core/categorize.js'
-import { detectAnomalies, detectorDefaults } from '../src/core/detect-anomalies.js'
+import { detectAnomalies } from '../src/core/detect-anomalies.js'
+import { amountCutoffINR, detectorDefaults } from '../src/core/settings.js'
 import { accountsFor, seeds } from './accounts.js'
 import { scoreCategories } from './category-metrics.js'
-import { amountCutoffINR, amountOnly, scoreAnomalies } from './anomaly-metrics.js'
+import { amountOnly, scoreAnomalies } from './anomaly-metrics.js'
 import { eligible, selectSetting, validationSettings } from './validation.js'
 
-// Development exploration only. Do not select final settings from this sweep.
+const amountSetting = { id: 'amount', cutoffINR: amountCutoffINR }
+const frozenSettings = [
+  { id: 'median', ...detectorDefaults },
+  amountSetting,
+]
+
+// Development exploration only. The final run has no candidate sweep.
 const multipliers = [...new Set([2, detectorDefaults.multiplier, 4])]
 const developmentSettings = [
   ...multipliers.map(multiplier => ({ id: multiplier, multiplier })),
-  { id: 'amount', cutoffINR: amountCutoffINR },
+  amountSetting,
 ]
 
-export function predictStatement(transactions, settings = developmentSettings) {
+export function predictStatement(transactions, settings = frozenSettings) {
   const byId = new Map(transactions.map(({ transaction_id, description }) => [
     transaction_id, {
       transaction_id,
@@ -51,15 +58,13 @@ export function joinAnswers(predictions, answers) {
     const { true_category: actual, is_anomaly: injected } = answer
     if (!categories.includes(actual)) throw new Error('Unknown answer category.')
     if (typeof injected !== 'boolean') throw new Error('Invalid anomaly label.')
-    return { ...prediction, actual, injected }
+    return { ...prediction, actual, injected, underlyingPayee: answer.underlying_payee }
   })
   if (byId.size) throw new Error('Unmatched answers.')
   return joined
 }
 
-function readSplit(seed, split) {
-  if (split !== 'dev' && split !== 'validation') throw new Error('Unsupported split.')
-  const settings = split === 'dev' ? developmentSettings : validationSettings
+function readSplit(seed, split, settings) {
   const dir = new URL(`../data/${seed}/${split}/`, import.meta.url)
   const accounts = accountsFor(seed).filter(account => account.split === split)
   return accounts.flatMap(({ name }) => {
@@ -86,12 +91,16 @@ function table(headers, rows) {
   }
 }
 
-function reportCategories(label, rows, method) {
-  const scores = scoreCategories(rows.map(row => ({
+function categoryScores(rows, method) {
+  return scoreCategories(rows.map(row => ({
     actual: row.actual,
     predicted: row[method].category,
     needsReview: row[method].needsReview,
   })))
+}
+
+function reportCategories(label, rows, method) {
+  const scores = categoryScores(rows, method)
   const { total, correct, accuracy, macroF1, guesses, correctGuesses, perCategory, matrix } = scores
   console.log(`\n${label} | ${correct}/${total} correct | accuracy ${metric(accuracy)} | macro-F1 ${metric(macroF1)}`)
   if (method !== 'majority') {
@@ -112,18 +121,17 @@ function scoreSetting(rows, id) {
   return scoreAnomalies(rows.map(row => ({ injected: row.injected, ...row.anomalies[id] })))
 }
 
-function reportAnomalies(group, rows) {
+function reportAnomalies(group, rows, settings) {
   const { minHistory, multiplier } = detectorDefaults
-  console.log(`\n${group} | Anomaly exploration only | ${rows.length} payments`)
-  console.log(`Placeholder settings use ${minHistory} earlier payments, ${multiplier}× median and an amount-only cutoff of ₹${amountCutoffINR}.`)
+  console.log(`\n${group} | ${rows.length} payments`)
+  console.log(`Frozen settings use ${minHistory} earlier payments, ${multiplier}× median and an amount-only cutoff of ₹${amountCutoffINR}.`)
   console.log('Misses with insufficient history count toward all misses. The amount baseline uses no history.')
-  const methods = [...multipliers, 'amount']
   table(['Method', 'Injected', 'Flags', 'True flags', 'False flags', 'Missed', 'Insufficient', 'Share', 'Missed (insuff.)', 'Precision', 'Recall'],
-    methods.map(method => {
-      const baseline = method === 'amount'
-      const scores = scoreSetting(rows, method)
+    settings.map(setting => {
+      const baseline = setting.id === 'amount'
+      const scores = scoreSetting(rows, setting.id)
       return [
-        baseline ? 'Amount only' : method + '× median',
+        baseline ? 'Amount only' : setting.multiplier + '× median',
         scores.injections, scores.flags, scores.trueFlags, scores.falseFlags, scores.missed,
         baseline ? 'n/a' : scores.insufficient,
         baseline ? 'n/a' : metric(scores.insufficientShare),
@@ -131,6 +139,33 @@ function reportAnomalies(group, rows) {
         metric(scores.precision), metric(scores.recall),
       ]
     }))
+}
+
+// Identity is available only after the per-file prediction/key join.
+function payeeIdentity({ underlyingPayee }) {
+  if (typeof underlyingPayee !== 'string' || !underlyingPayee.trim()) {
+    throw new Error('Missing underlying payee in answer key.')
+  }
+  return underlyingPayee
+}
+
+function developmentPayees() {
+  const payees = new Set()
+  for (const seed of seeds) {
+    for (const row of readSplit(seed, 'dev', frozenSettings)) payees.add(payeeIdentity(row))
+  }
+  return payees
+}
+
+export function familiarityScores(rows, familiar) {
+  const groups = Map.groupBy(rows, row => familiar.has(payeeIdentity(row)) ? 'Familiar' : 'Unfamiliar')
+  return ['Familiar', 'Unfamiliar'].flatMap(group => {
+    const payments = groups.get(group) ?? []
+    return ['rules', 'majority', 'keywords'].map(method => {
+      const { total, correct, accuracy, macroF1 } = categoryScores(payments, method)
+      return { group, method, total, correct, accuracy, macroF1 }
+    })
+  })
 }
 
 function reportValidation(bySeed, all) {
@@ -175,25 +210,47 @@ function checkDevelopmentMajority(all) {
   console.log(`Synthetic development data only | pooled majority ${majority} (${counts.get(majority).length}/${all.length})`)
 }
 
+const settingsBySplit = new Map([
+  ['dev', developmentSettings],
+  ['validation', validationSettings],
+  ['test', frozenSettings],
+])
+
 function evaluate(split) {
-  const bySeed = seeds.map(seed => [`Seed ${seed}`, readSplit(seed, split)])
+  const settings = settingsBySplit.get(split)
+  const bySeed = seeds.map(seed => [`Seed ${seed}`, readSplit(seed, split, settings)])
   const all = bySeed.flatMap(([, rows]) => rows)
-  if (split === 'dev') checkDevelopmentMajority(all)
-  else console.log('Synthetic validation data only | fixed development majority ' + developmentDefault)
+  const familiar = split === 'test' ? developmentPayees() : null
+  if (split === 'dev') {
+    checkDevelopmentMajority(all)
+    console.log('Development multiplier sweep is exploratory only.')
+  } else {
+    console.log(`Synthetic ${split} data | fixed development majority ${developmentDefault}`)
+  }
+  if (familiar) {
+    console.log('The owner overrode the detector choice after validation and before final scoring. See docs/06-freeze.md.')
+    console.log('Familiar means the underlying payee appeared in pooled development keys.')
+  }
   console.log('Undefined indicates a zero denominator or an absent category for macro-F1.')
   for (const [group, rows] of [...bySeed, ['All seeds', all]]) {
     reportCategories(group + ' | Payee and keyword rules', rows, 'rules')
     reportCategories(group + ' | Always ' + developmentDefault, rows, 'majority')
     reportCategories(group + ' | Keyword only', rows, 'keywords')
-    if (split === 'dev') reportAnomalies(group, rows)
+    if (familiar) {
+      table(['Payee', 'Method', 'Payments', 'Correct', 'Accuracy', 'Macro-F1'],
+        familiarityScores(rows, familiar).map(s => [
+          s.group, s.method, s.total, s.correct, metric(s.accuracy), metric(s.macroF1),
+        ]))
+    }
+    if (split !== 'validation') reportAnomalies(group, rows, settings)
   }
   if (split === 'validation') reportValidation(bySeed, all)
 }
 
 if (import.meta.main) {
   const args = process.argv.slice(2)
-  if (args.length !== 1 || !['dev', 'validation'].includes(args[0])) {
-    console.error('Only dev and validation scoring are enabled. Run npm run evaluate -- dev or npm run evaluate -- validation.')
+  if (args.length !== 1 || !settingsBySplit.has(args[0])) {
+    console.error('Choose exactly one split: dev, validation or test. No setting overrides are allowed.')
     process.exitCode = 1
   } else {
     evaluate(args[0])

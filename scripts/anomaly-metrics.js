@@ -1,6 +1,6 @@
-// Placeholder for development comparisons. Tune the fixed cutoff on
-// validation data in the test stage, alongside the payee detector settings.
-export const amountCutoffINR = 5000
+import { amountCutoffINR } from '../src/core/settings.js'
+
+export { amountCutoffINR }
 
 export function amountOnly(amountPaise, cutoffINR = amountCutoffINR) {
   return { flagged: amountPaise > cutoffINR * 100 }

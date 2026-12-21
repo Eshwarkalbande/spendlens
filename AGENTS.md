@@ -10,7 +10,7 @@ Run from the repository root with Node.js 24 and npm.
 - `npm run generate` writes the fixed synthetic datasets under `data/`. Reruns replace the matching files.
 - `npm test` runs Node's built-in test runner. Use `node --test tests/generate.test.js` for the output checks alone.
 - `npm run evaluate -- dev` scores the categorizer, anomaly detector and baselines on generated development statements only. The multiplier sweep is exploratory.
-- `npm run evaluate -- validation` compares the [precommitted candidates](docs/04-validation-rule.md) on validation only. Final test scoring is disabled.
+- `npm run evaluate -- validation` compares the [precommitted candidates](docs/04-validation-rule.md) on validation only. See the [freeze record](docs/06-freeze.md) for the owner's override and the separate final scoring command.
 - `npm run dev` starts Vite with the bundled demo. `npm run build` targets the GitHub Pages path `/spendlens/`. Run both tests and the build before committing UI changes.
 
 ## Layout

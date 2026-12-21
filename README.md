@@ -52,7 +52,7 @@ Exact payee matches take priority over whole words. Missing or conflicting clues
 
 Call [detectAnomalies(transactions, options)](src/core/detect-anomalies.js) once per parsed statement. It returns decisions in chronological order, keyed by `transaction_id`. Equal instants use ascending transaction ID order for display. The detector scores every tied payment before adding any of them to history, even when the timestamps use different offsets.
 
-**The defaults are placeholders.** `minHistory` is 3 earlier payments and `multiplier` is 3. Choose the final settings on validation data in the test stage. A shorter history gives `insufficient history` and no flag. Missing payee names never share history.
+The [frozen settings](src/core/settings.js) require 3 earlier payments and a 3× multiplier. A shorter history gives `insufficient history` and no flag. Missing payee names never share history.
 
 The detector flags only amounts strictly above the multiplier times the median of earlier payments to that normalized payee. It averages the middle pair for an even count without rounding. Each flag explains the current amount, earlier count, median, multiplier and cutoff. Previously flagged payments stay in history at their visible amounts. A flag asks for review and says nothing about fraud.
 
@@ -60,7 +60,7 @@ The detector flags only amounts strictly above the multiplier times the median o
 
 After generation, `npm run evaluate -- dev` prints counts, accuracy, macro-F1, class scores and confusion matrices per seed and overall. It includes guesses and compares the rules with always choosing the development majority and with using keywords alone. The keyword baseline uses the same text cleanup and fallback without resolving aliases.
 
-The same command reports anomaly precision, recall, true flags, false flags, misses and insufficient history. It compares 2×, 3× and 4× medians with a fixed amount-only baseline that flags payments strictly above ₹5,000. **This sweep is exploratory. The baseline cutoff is also a placeholder for validation.** Injections with insufficient history count as misses. A zero denominator prints as `undefined`.
+The same command reports anomaly precision, recall, true flags, false flags, misses and insufficient history. Its exploratory sweep compares 2×, 3× and 4× medians with the amount-only baseline, now set to strictly above ₹2,000. Injections with insufficient history count as misses. A zero denominator prints as `undefined`.
 
 The first development run covered 90 synthetic accounts. The rules got 15,013 of 16,087 payments right. Of 2,862 review guesses, 1,074 incorrectly went to Food. For instance, the bare names “Blue Arch” and “BlueArch” lack a clear business clue. All 13,225 confident matches used known payees, so this run provides no evidence about the combined rules' keyword fallback on unfamiliar payees. The development data was used to write the rules.
 
@@ -68,4 +68,6 @@ At the 3× placeholder, the detector found 176 of 313 injections and raised 45 f
 
 ## Reproduce validation
 
-With the validation files in place, run `npm run evaluate -- validation`. This compares the unchanged categorizer with both baselines and applies the [precommitted rule](docs/04-validation-rule.md) separately to the payee and amount-only candidates. The [validation tables](docs/05-validation-results.md) show the precision and recall tradeoff. App defaults remain unchanged and final test scoring is disabled.
+With the validation files in place, run `npm run evaluate -- validation`. This compares the unchanged categorizer with both baselines and applies the [precommitted rule](docs/04-validation-rule.md) separately to the payee and amount-only candidates. The [validation tables](docs/05-validation-results.md) show the original selection.
+
+After validation the owner chose 3 earlier payments and 3× the median for better recall, overriding the rule's 5 and 2× selection. The [freeze record](docs/06-freeze.md) documents that decision, the accepted ₹2,000 baseline and the separate final scoring procedure.
