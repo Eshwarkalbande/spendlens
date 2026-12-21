@@ -19,7 +19,14 @@ test('recognized aliases share prior payments and a flag explains the amount, me
   assert.equal(result.flagged, true)
   assert.equal(result.historyCount, 3)
   assert.equal(result.payee, 'glowgrid power')
-  assert.equal(result.explanation, '₹3450.00 exceeds ₹2460.00 (3 × the median of ₹820.00 across 3 earlier payments).')
+  assert.equal(result.explanation, '₹3,450.00 exceeds ₹2,460.00 (3 × the median of ₹820.00 across 3 earlier payments).')
+})
+
+test('flag explanations group Indian rupees and keep exact fractional paise', () => {
+  const rows = [payment(1, 12345678), payment(2, 12345679), payment(3, 40000000)]
+  const flag = detectAnomalies(rows, { minHistory: 2, multiplier: 3 }).at(-1)
+  assert.equal(flag.explanation,
+    '₹4,00,000.00 exceeds ₹3,70,370.355 (3 × the median of ₹1,23,456.785 across 2 earlier payments).')
 })
 
 test('strictly above the cutoff flags, equality and one paisa below do not', () => {

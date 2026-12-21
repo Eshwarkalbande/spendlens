@@ -1,3 +1,4 @@
+import { formatINR } from './money.js'
 import { normalizePayee } from './payees.js'
 import { detectorDefaults } from './settings.js'
 
@@ -18,13 +19,6 @@ function orderKey(transaction) {
 
 function compareInstant(a, b) {
   return a.time - b.time || compareText(a.fraction, b.fraction)
-}
-
-function rupees(paise, extraDigits = 0) {
-  const places = 2 + extraDigits
-  const digits = String(paise).padStart(places + 1, '0')
-  const fraction = digits.slice(-places)
-  return '₹' + digits.slice(0, -places) + '.' + fraction.slice(0, 2) + fraction.slice(2).replace(/0+$/, '')
 }
 
 function settingsFor({ minHistory = detectorDefaults.minHistory, multiplier = detectorDefaults.multiplier }) {
@@ -116,8 +110,8 @@ function assess(amount, earlier, settings) {
   const cutoff = median * factor
   const flagged = BigInt(amount) * 10n ** BigInt(places + 1) > cutoff
   const explanation = flagged
-    ? rupees(amount) + ' exceeds ' + rupees(cutoff, places + 1) + ' (' + multiplier +
-      ' × the median of ' + rupees(median, 1) + ' across ' + historyCount +
+    ? formatINR(amount) + ' exceeds ' + formatINR(cutoff, places + 1) + ' (' + multiplier +
+      ' × the median of ' + formatINR(median, 1) + ' across ' + historyCount +
       (historyCount === 1 ? ' earlier payment).' : ' earlier payments).')
     : null
   return { historyCount, flagged, status: flagged ? 'flagged' : 'not flagged', explanation }
