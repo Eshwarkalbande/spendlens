@@ -22,6 +22,12 @@ export function paymentCount(count) {
   return count + (count === 1 ? ' payment' : ' payments')
 }
 
+export function noFlagsMessage(total, insufficient) {
+  const checked = total - insufficient
+  if (!checked) return 'No amounts were checked. There was too little payment history for each payee.'
+  return `Checked ${checked} of ${paymentCount(total)}. No amounts were flagged.`
+}
+
 const dates = new Intl.DateTimeFormat('en-GB', {
   day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Kolkata',
 })

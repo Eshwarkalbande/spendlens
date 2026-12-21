@@ -26,11 +26,11 @@ function appendPayment(row, index) {
   description.append(toggle)
   const categoryCell = element('td', 'type')
   categoryCell.append(categoryLabel(row.category))
-  if (row.needsReview) categoryCell.append(element('span', 'guess', 'Needs review'))
+  if (row.needsReview) categoryCell.append(element('span', 'guess', 'Guessed category'))
 
   const check = element('td', 'check')
   const label = element('span', row.flagged ? 'flagged' : 'ordinary',
-    row.status[0].toUpperCase() + row.status.slice(1))
+    row.flagged ? 'Flagged amount' : row.status[0].toUpperCase() + row.status.slice(1))
   label.prepend(icon(row.flagged ? 'flag' : row.status === 'insufficient history' ? 'clock' : 'check'))
   check.append(label)
   tr.append(element('td', 'date', dateLabel(row)), description,

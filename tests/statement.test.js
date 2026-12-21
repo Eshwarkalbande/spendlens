@@ -44,6 +44,16 @@ test('each category and its guesses reconcile with the payments shown by the fil
   assert.equal(filterRows(rows, { category: 'Travel', search: ' MINT KITE ', status: 'flagged' }).length, 1)
 })
 
+test('guessed categories and flagged amounts can occur separately or together', () => {
+  const csv = [header, ...['Cafe', 'Unknown'].flatMap(name =>
+    [1, 2, 3, 4].map(day =>
+      `${name}${day},2026-01-0${day}T10:00Z,${name},UPI,${day === 4 ? '50.00' : '10.00'}`))].join('\n')
+  const { rows } = analyzeStatement(csv)
+  const ids = status => filterRows(rows, { status }).map(row => row.transaction_id)
+  assert.deepEqual(ids('guesses'), ['Unknown4', 'Unknown3', 'Unknown2', 'Unknown1'])
+  assert.deepEqual(ids('flagged'), ['Cafe4', 'Unknown4'])
+})
+
 test('newest first uses actual instants, joins decisions by ID and treats descriptions as text', () => {
   const input = [header,
     'a,2026-04-01T13:00:00+05:30,Glowgrid Pwr,CARD,10.20',

@@ -59,22 +59,22 @@
               <div class="legend">
                 <div class="legend-head">
                   <span>Category</span><span>Total</span>
-                  <span>Needs review<button class="help" popovertarget="guess-note" aria-label="About category guesses"><svg class="icon" aria-hidden="true"><use href="#info"/></svg></button></span>
+                  <span>From guesses<button class="help" popovertarget="guess-note" aria-label="About category guesses"><svg class="icon" aria-hidden="true"><use href="#info"/></svg></button></span>
                 </div>
-                <p popover id="guess-note">This part of the total comes from category guesses. When clues are missing or conflict, SpendLens suggests Food and marks the payment for review.</p>
+                <p popover id="guess-note">This part of the total comes from category guesses. When clues are missing or conflict, SpendLens guesses Food. Choose “Guessed category” to see these payments. Amount flags are separate.</p>
                 <div id="categories"></div>
               </div>
             </div>
           </section>
 
           <section class="panel review" aria-labelledby="review-title">
-            <h2 id="review-title"><svg class="icon" aria-hidden="true"><use href="#flag"/></svg>Payments to review <span id="flag-count" class="count"></span></h2>
+            <h2 id="review-title"><svg class="icon" aria-hidden="true"><use href="#flag"/></svg>Flagged amounts <span id="flag-count" class="count"></span></h2>
             <div id="flags"></div>
-            <button id="short" aria-controls="transactions"></button>
+            <button id="short" aria-controls="ledger"></button>
           </section>
         </div>
 
-        <section class="panel ledger" aria-labelledby="transactions">
+        <section id="ledger" class="panel ledger" aria-labelledby="transactions">
           <div class="toolbar">
             <h2 id="transactions" tabindex="-1">Transactions <span class="count" id="row-count"></span></h2>
             <div class="filters">
@@ -82,10 +82,10 @@
               <select id="category" aria-label="Filter by category" autocomplete="off"><option value="">All categories</option></select>
               <select id="status" aria-label="Filter by status" autocomplete="off">
                 <option value="">All statuses</option>
-                <option value="flagged">Flagged</option>
+                <option value="flagged">Flagged amount</option>
                 <option value="insufficient history">Insufficient history</option>
                 <option value="not flagged">Not flagged</option>
-                <option value="guesses">Needs review</option>
+                <option value="guesses">Guessed category</option>
               </select>
             </div>
           </div>

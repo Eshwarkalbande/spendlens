@@ -1,6 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { dateLabel, periodLabel } from '../src/view.js'
+import { dateLabel, noFlagsMessage, periodLabel } from '../src/view.js'
+
+test('the empty flag list distinguishes no amount checks from checks with no flags', () => {
+  assert.match(noFlagsMessage(1, 1), /^No amounts were checked\..*history/)
+  assert.equal(noFlagsMessage(4, 3), 'Checked 1 of 4 payments. No amounts were flagged.')
+  assert.equal(noFlagsMessage(6, 0), 'Checked 6 of 6 payments. No amounts were flagged.')
+})
 
 test('dates and ranges identify India Standard Time across local date boundaries', () => {
   const first = { timestamp: '2026-03-31T22:00:00Z' }

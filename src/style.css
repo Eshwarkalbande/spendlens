@@ -156,7 +156,7 @@ circle { stroke: var(--color, currentColor) }
   background: #effaf7;
   color: var(--teal);
 }
-.category-row .icon { width: 15px; color: var(--muted) }
+.category-row .icon { width: 100%; color: var(--muted) }
 .category-row:disabled .icon { visibility: hidden }
 .category-label { gap: 9px; font-weight: 550; text-align: left }
 .dot { display: inline-block; width: 10px; height: 10px; flex: none; border-radius: 50%; background: var(--color) }

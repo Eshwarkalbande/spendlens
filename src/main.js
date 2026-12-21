@@ -2,7 +2,7 @@ import demo from '../samples/demo.csv?raw'
 import { analyzeStatement, formatINR } from './core/statement.js'
 import { errorPreview, readCsv } from './import.js'
 import { createLedger } from './transactions.js'
-import { categoryLabel, dateLabel, element, get, icon, paymentCount, periodLabel } from './view.js'
+import { categoryLabel, dateLabel, element, get, icon, noFlagsMessage, paymentCount, periodLabel } from './view.js'
 
 let statement
 let revision = 0
@@ -29,8 +29,8 @@ function renderBreakdown({ breakdown, total }) {
     const button = element('button', 'category-row')
     button.dataset.category = category
     button.disabled = !count
-    button.setAttribute('aria-controls', 'transactions')
-    button.setAttribute('aria-label', `${category}, ${formatINR(amount)} total, ${formatINR(guessed)} needs review, ${paymentCount(count)}`)
+    button.setAttribute('aria-controls', 'ledger')
+    button.setAttribute('aria-label', `${category}, ${formatINR(amount)} total, ${formatINR(guessed)} from category guesses, ${paymentCount(count)}`)
     button.append(categoryLabel(category), element('strong', '', formatINR(amount)),
       element('span', guessed ? 'uncertain' : 'zero', formatINR(guessed)), icon('right'))
     button.addEventListener('click', () => ledger.show(button.getAttribute('aria-pressed') === 'true' ? '' : category))
@@ -38,9 +38,9 @@ function renderBreakdown({ breakdown, total }) {
   }
 }
 
-function renderReview({ flags, insufficient }) {
+function renderReview({ rows, flags, insufficient }) {
   get('flag-count').textContent = flags.length
-  if (!flags.length) get('flags').append(element('p', 'empty', 'No payments exceeded the review threshold.'))
+  if (!flags.length) get('flags').append(element('p', 'empty', noFlagsMessage(rows.length, insufficient)))
   for (const row of flags) {
     const entry = element('article', 'flag-entry')
     const name = row.payee.replace(/\b[a-z]/g, letter => letter.toUpperCase())
