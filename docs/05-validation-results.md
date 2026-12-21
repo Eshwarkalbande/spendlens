@@ -45,10 +45,10 @@ Insufficient counts all payments with too little history. The next column counts
 
 ## Categorization
 
-| Method | Correct / 5,285 | Accuracy | Macro-F1 | Review guesses | Correct guesses |
+| Method | Correct / 5,285 | Accuracy | Macro-F1 | Category guesses | Correct guesses |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Payee and keyword rules | 4,900 | 0.9272 | 0.8629 | 945 | 560 |
 | Keyword only | 4,290 | 0.8117 | 0.7427 | 2,379 | 1,384 |
 | Always Food (development majority) | 2,444 | 0.4624 | 0.1054 | n/a | n/a |
 
-All six categories were represented. All 385 errors from the combined rules were review guesses assigned to Food. They included 55 Rent, 82 Bills, 154 Shopping and 94 Other payments. These results cannot establish performance on real statements.
+All six categories were represented. All 385 errors from the combined rules were category guesses assigned to Food. They included 55 Rent, 82 Bills, 154 Shopping and 94 Other payments. These results cannot establish performance on real statements.

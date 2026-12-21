@@ -15,7 +15,7 @@ npm run dev
 
 Open the local URL printed by Vite. The demo loads automatically. Select a category to see its payments, then expand a description for the reasoning. **Open CSV** accepts synthetic statements up to 1 MiB. The file is processed in tab memory. If validation fails, the page shows up to 50 errors and withholds all totals. **Reset** clears the current file and filters and restores the demo.
 
-**Demo limitation.** Of the ₹1,18,207.77 shown as Food, ₹94,875.18 (80.3%) comes from “Needs review” guesses. Missing or conflicting clues default to Food, so the total can overstate spending on meals and groceries. Select Food and filter by Needs review to inspect those payments.
+**Demo limitation.** Of the ₹1,18,207.77 shown as Food, ₹94,875.18 (80.3%) comes from category guesses. Missing or conflicting clues default to Food, so the total can overstate spending on meals and groceries. Select Food and filter by **Guessed category** to inspect those payments. Choose **Flagged amount** to find unusually large payments. A payment can match either filter or both.
 
 Run `npm run build` to create `dist/` for the `/spendlens/` base path. To preview that build locally, run `npm exec -- vite preview --base=/spendlens/`. No generated dataset is needed to run or build the page. See the [local regression and privacy checks](docs/03-regression.md) for results and limits.
 
@@ -46,9 +46,9 @@ Success returns `{ ok: true, transactions }` in file order with `amount_paise` r
 
 ## Suggest categories
 
-[categorize(description)](src/core/categorize.js) returns a normalized `payee`, one of six categories in `category`, a `needsReview` flag and a `reason`. A null payee has no usable name and must never be grouped with other payments. [Payee normalization](src/core/payees.js) handles channel prefixes, marked references and known spelling variants. Unrecognized names keep their own normalized text.
+[categorize(description)](src/core/categorize.js) returns a normalized `payee`, one of six categories in `category`, a `needsReview` boolean indicating a category guess and a `reason`. A null payee has no usable name and must never be grouped with other payments. [Payee normalization](src/core/payees.js) handles channel prefixes, marked references and known spelling variants. Unrecognized names keep their own normalized text.
 
-Exact payee matches take priority over whole words. Missing or conflicting clues give a Food guess marked for review. Food is the most frequent category across all development seeds. Other remains a spending category. The prediction code sees only the description.
+Exact payee matches take priority over whole words. Missing or conflicting clues produce a Food suggestion labeled **Guessed category**. Food is the most frequent category across all development seeds. Other remains a spending category. The prediction code sees only the description.
 
 ## Flag unusually large payments
 
@@ -66,12 +66,12 @@ After generation, `npm run evaluate -- dev` prints counts, accuracy, macro-F1, c
 
 The same command reports anomaly precision, recall, true flags, false flags, misses and insufficient history. Its exploratory sweep compares 2×, 3× and 4× medians with the amount-only baseline, now set to strictly above ₹2,000. Injections with insufficient history count as misses. A zero denominator prints as `undefined`.
 
-The first development run covered 90 synthetic accounts. The rules got 15,013 of 16,087 payments right. Of 2,862 review guesses, 1,074 incorrectly went to Food. For instance, the bare names “Blue Arch” and “BlueArch” lack a clear business clue. All 13,225 confident matches used known payees, so this run provides no evidence about the combined rules' keyword fallback on unfamiliar payees. The development data was used to write the rules.
+The first development run covered 90 synthetic accounts. The rules got 15,013 of 16,087 payments right. Of 2,862 category guesses, 1,074 incorrectly went to Food. For instance, the bare names “Blue Arch” and “BlueArch” lack a clear business clue. All 13,225 confident matches used known payees, so this run provides no evidence about the combined rules' keyword fallback on unfamiliar payees. The development data was used to write the rules.
 
-At the 3× placeholder, the detector found 176 of 313 injections and raised 45 false flags. A separate check of development labels after prediction traced all 45 to planned appliance purchases. Of 137 misses, 49 had fewer than three earlier payments even for the underlying payee, 57 lost history because aliases stayed separate, and 31 did not exceed the cutoff. For example, “Liltbeam” and “Liltbeam Fiber” currently have separate histories.
+At 3×, the detector found 176 of 313 injections and raised 45 false flags. A separate check of development labels after prediction traced all 45 to planned appliance purchases. Of 137 misses, 49 had fewer than three earlier payments even for the underlying payee, 57 lost history because aliases stayed separate, and 31 did not exceed the cutoff. For example, “Liltbeam” and “Liltbeam Fiber” currently have separate histories.
 
 ## Reproduce validation
 
-With the validation files in place, run `npm run evaluate -- validation`. This compares the unchanged categorizer with both baselines and applies the [precommitted rule](docs/04-validation-rule.md) separately to the payee and amount-only candidates. The [validation tables](docs/05-validation-results.md) show the original selection.
+With the validation files in place, run `npm run evaluate -- validation`. This compares the current categorizer with both baselines and applies the [precommitted rule](docs/04-validation-rule.md) separately to the payee and amount-only candidates. The [validation tables](docs/05-validation-results.md) show the original selection.
 
 After validation the owner chose 3 earlier payments and 3× the median for better recall, overriding the rule's 5 and 2× selection. The [freeze record](docs/06-freeze.md) documents that decision and the accepted ₹2,000 baseline. See the [final results](docs/07-evaluation.md) for the completed run.

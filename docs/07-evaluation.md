@@ -52,7 +52,7 @@ Insufficient history accounted for 0.9032 of all detector misses. A genuinely sh
 
 ## Categories
 
-The combined rules try known payees and aliases first, then whole-word keywords. The keyword baseline uses the same cleanup without alias resolution. Both assign Food and mark a guess for review when evidence is missing or conflicts. All guesses count toward accuracy. Always Food uses the fixed development majority and has no review marker.
+The combined rules try known payees and aliases first, then whole-word keywords. The keyword baseline uses the same cleanup without alias resolution. Both mark Food as a category guess when evidence is missing or conflicts. All guesses count toward accuracy. Always Food uses the fixed development majority and has no guess marker.
 
 | Seed | Method | Correct | Total | Accuracy | Macro-F1 | Guesses | Correct guesses | Wrong guesses |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -69,7 +69,7 @@ The combined rules try known payees and aliases first, then whole-word keywords.
 | 8317 | Always Food | 838 | 1872 | 0.4476 | 0.1031 | n/a | n/a | n/a |
 | 8317 | Keyword only | 1388 | 1872 | 0.7415 | 0.7381 | 975 | 491 | 484 |
 
-Combined accuracy ranged from 0.8397 to 0.8709 and macro-F1 from 0.8026 to 0.8160. The rules beat both baselines on each seed. Only 1,105 of 1,969 review guesses were correct (0.5612). All 864 wrong guesses went to Food. Travel contributed the most errors by count (464). Rent had the lowest recall (105 of 180, or 0.5833). Perfect Food recall reflects the fallback and comes with Food precision of 0.7630.
+Combined accuracy ranged from 0.8397 to 0.8709 and macro-F1 from 0.8026 to 0.8160. The rules beat both baselines on each seed. Only 1,105 of 1,969 category guesses were correct (0.5612). All 864 wrong guesses went to Food. Travel contributed the most errors by count (464). Rent had the lowest recall (105 of 180, or 0.5833). Perfect Food recall reflects the fallback and comes with Food precision of 0.7630.
 
 ## Payee familiarity
 

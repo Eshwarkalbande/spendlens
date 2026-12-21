@@ -47,7 +47,7 @@ test('similar merchants stay distinct across and within categories', () => {
   assert.equal(normalizePayee('Cardinal Kitchen'), 'cardinal kitchen')
 })
 
-test('shared stems, missing hints and conflicting clues give a reviewable six-category guess', () => {
+test('shared stems, missing hints and conflicting clues give a marked category guess', () => {
   assert.deepEqual(categories, ['Food', 'Travel', 'Rent', 'Bills', 'Shopping', 'Other'])
   for (const description of ['Mint Kite', 'Blue Arch', 'UPI/Unknown', 'CARD/#123', 'Rent Cafe', 'Current']) {
     const result = categorize(description)

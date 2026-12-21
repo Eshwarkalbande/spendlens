@@ -104,7 +104,7 @@ function reportCategories(label, rows, method) {
   const { total, correct, accuracy, macroF1, guesses, correctGuesses, perCategory, matrix } = scores
   console.log(`\n${label} | ${correct}/${total} correct | accuracy ${metric(accuracy)} | macro-F1 ${metric(macroF1)}`)
   if (method !== 'majority') {
-    console.log(`Needs review: ${guesses} of ${total} (${correctGuesses} correct, ${guesses - correctGuesses} wrong)`)
+    console.log(`Category guesses: ${guesses} of ${total} (${correctGuesses} correct, ${guesses - correctGuesses} wrong)`)
   }
   table(['Category', 'Actual', 'Predicted', 'TP', 'FP', 'FN', 'Precision', 'Recall', 'F1'],
     perCategory.map(row => [

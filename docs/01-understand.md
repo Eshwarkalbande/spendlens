@@ -2,7 +2,7 @@
 
 Someone reviewing a month of UPI and bank payments wants to answer two questions. **Where did my money go? Which payments deserve a second look?** A statement lists payees and amounts, but a payee name can be hard to interpret. Sorting by amount also puts a familiar rent payment above a smaller, unexpected charge.
 
-SpendLens should turn a synthetic statement into a spending breakdown and a short list of payments to review. A flag means the payment looks unusual in context. It says nothing about whether the payment was authorized.
+SpendLens should turn a synthetic statement into a spending breakdown and a short list of flagged amounts. A flag means the payment looks unusual in context. It says nothing about whether the payment was authorized.
 
 The project constraints are a solo build in about a month, synthetic data only, and a public GitHub repository with tests and a live demo. The user stories and data design are **working assumptions**. The confirmed MVP decisions appear at the end. We have no user interviews, measured results or agreed numeric targets yet.
 

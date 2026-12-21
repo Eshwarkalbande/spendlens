@@ -41,6 +41,6 @@ Apply these steps independently to each family.
    missed events and false flags.
 
 For categories, compare the existing payee and keyword rules, keyword-only
-baseline and the constant development majority (Food). Include review guesses
+baseline and the constant development majority (Food). Include category guesses
 and report accuracy and six-class macro-F1. Do not learn a new majority
 from validation. No selection here changes the app defaults or freezes a rule.

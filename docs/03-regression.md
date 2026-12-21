@@ -8,14 +8,14 @@ This pass used synthetic inputs and the Vite production preview at `/spendlens/`
 | --- | --- |
 | Default demo | 127 payments totaling ₹2,98,260.20. All six category amounts summed to that total. |
 | Category buttons | Clicked every category and paged through every match. IDs, amounts, categories and statuses matched the corresponding analysis rows in order. |
-| Review | Both flags showed amount, cutoff, multiplier, median and prior count. The insufficient-history button showed all 36 affected payments. Expanded details explained why the amount check was unavailable. |
+| Flagged amounts | Both flags showed amount, cutoff, multiplier, median and prior count. The insufficient-history button showed all 36 affected payments. Expanded details explained why the amount check was unavailable. |
 | Invalid input | A valid row followed by a bad row reported row 3, timestamp and amount_inr. Empty and header-only files reported rows 1 and 2 respectively. Latin-1 and UTF-16 inputs failed the UTF-8 check. Errors left the total, chart, flags and ledger empty. |
 | Literal descriptions | `=1+1`, `@cmd`, `<b>probeAmber</b>` and `<img src=probeAmber>` appeared unchanged as text. No formula result, new HTML elements or image requests appeared. |
 | Reset and replacement | Replacing a filtered file with a bad one cleared the old results. Reset after both valid and invalid files restored the unfiltered demo, first page, closed details and empty picker. Reload from a local statement returned to the demo. |
 
 The automated totals check regenerates all 90 dev accounts in memory. For each account it compares the six buckets and statement total independently with the original event amounts in integer paise. It also checks the payment count. The existing demo test reconciles each category and its guesses against the filters.
 
-**Known limitation.** Food includes ₹94,875.18 in “Needs review” guesses out of ₹1,18,207.77 (80.3%). Missing or conflicting clues default to Food. The displayed sum reconciles even when the suggested category is wrong.
+**Known limitation.** Food includes ₹94,875.18 in category guesses out of ₹1,18,207.77 (80.3%). Missing or conflicting clues default to Food. The displayed sum reconciles even when the suggested category is wrong.
 
 ## Large-file regression
 

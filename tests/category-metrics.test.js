@@ -37,5 +37,5 @@ test('withhold macro-F1 if any class is missing and reject non-category labels',
   assert.equal(scores.perCategory[1].f1, null)
   assert.equal(scores.macroF1, null)
   assert.equal(scoreCategories([]).accuracy, null)
-  assert.throws(() => scoreCategories([{ actual: 'Food', predicted: 'Needs review' }]), /Unknown category/)
+  assert.throws(() => scoreCategories([{ actual: 'Food', predicted: 'Guessed category' }]), /Unknown category/)
 })

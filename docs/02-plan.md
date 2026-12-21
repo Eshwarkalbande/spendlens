@@ -41,7 +41,7 @@ README.md                               live link, format and reproduction steps
 
 **Suggest a category.** First look for an exact known payee. Otherwise try whole words or phrases such as “cafe” for Food or “electricity” for Bills. Show the matching clue. A trained text classifier could pick up more spelling variations, but simple rules are easier to inspect and less work to ship. Start with rules.
 
-Use Food, Travel, Rent, Bills, Shopping and Other. When clues conflict or are absent, suggest the most frequent development category and mark it **Needs review**. This can inflate that category, so show how much of each total comes from these guesses. Score every suggestion. Keep Other for actual remaining spending.
+Use Food, Travel, Rent, Bills, Shopping and Other. When clues conflict or are absent, suggest the most frequent development category and mark it **Guessed category**. This can inflate that category, so show how much of each total comes from these guesses. Score every suggestion. Keep Other for actual remaining spending.
 
 **Flag a large payment.** Look only at strictly earlier payments to that payee in this file. Evaluate tied timestamps together before adding them to history. Below the minimum count, show **insufficient history** and never flag. Otherwise sort the prior amounts and take the middle value, averaging the middle pair for an even count. Flag only when the current amount exceeds the chosen multiple of that median.
 

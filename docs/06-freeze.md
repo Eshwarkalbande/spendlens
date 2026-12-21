@@ -34,7 +34,7 @@ selection of ₹2,000.
   [categorize.js](../src/core/categorize.js) (blob `ea39d118`) and
   [payees.js](../src/core/payees.js) (blob `835bb7db`). Retain the existing
   cleanup, exact payee and alias matches, then whole-word keywords. Missing
-  or conflicting clues give a Food guess marked for review. Include every
+  or conflicting clues produce a Food category guess. Include every
   guess. Compare with always predicting Food (the pooled development
   majority) and keyword matching alone with the same cleanup and fallback.
 - **Data version** — Keep `scripts/accounts.js`, `random.js`, `history.js`
