@@ -1,10 +1,29 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import test from 'node:test'
+import { accountsFor, seeds } from '../scripts/accounts.js'
+import { renderAccount } from '../scripts/generate.js'
+import { generateHistory } from '../scripts/history.js'
 import { analyzeStatement, filterRows, formatINR } from '../src/core/statement.js'
 
 const header = 'transaction_id,timestamp,description,channel,amount_inr'
 const sample = readFileSync(new URL('../samples/demo.csv', import.meta.url))
+
+test('category totals match the original spend on every generated development account', () => {
+  for (const seed of seeds) {
+    for (const account of accountsFor(seed).filter(account => account.split === 'dev')) {
+      const events = generateHistory(account)
+      const { csv } = renderAccount(account, events)
+      const result = analyzeStatement(csv)
+      const context = seed + '/' + account.name
+      assert.equal(result.ok, true, context)
+      const spent = events.reduce((sum, event) => sum + BigInt(event.amount), 0n)
+      assert.equal(result.total, spent, context)
+      assert.equal(result.breakdown.reduce((sum, bucket) => sum + bucket.amount, 0n), spent, context)
+      assert.equal(result.breakdown.reduce((sum, bucket) => sum + bucket.count, 0), events.length, context)
+    }
+  }
+})
 
 test('each category and its guesses reconcile with the payments shown by the filters', () => {
   const { breakdown, rows, total, flags, insufficient } = analyzeStatement(sample)

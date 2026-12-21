@@ -11,9 +11,11 @@ npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The demo loads automatically. Select a category to see its payments, then expand a description for the reasoning. **Open CSV** accepts synthetic statements only. The file is processed in tab memory. **Reset** clears the current file and filters and restores the demo.
+Open the local URL printed by Vite. The demo loads automatically. Select a category to see its payments, then expand a description for the reasoning. **Open CSV** accepts synthetic statements up to 1 MiB. The file is processed in tab memory. If validation fails, the page shows up to 50 errors and withholds all totals. **Reset** clears the current file and filters and restores the demo.
 
-Run `npm run build` to create `dist/` for the `/spendlens/` base path. To preview that build locally, run `npm exec -- vite preview --base=/spendlens/`. No generated dataset is needed to run or build the page.
+**Demo limitation.** Of the ₹1,18,207.77 shown as Food, ₹94,875.18 (80.3%) comes from “Needs review” guesses. Missing or conflicting clues default to Food, so the total can overstate spending on meals and groceries. Select Food and filter by Needs review to inspect those payments.
+
+Run `npm run build` to create `dist/` for the `/spendlens/` base path. To preview that build locally, run `npm exec -- vite preview --base=/spendlens/`. No generated dataset is needed to run or build the page. See the [local regression and privacy checks](docs/03-regression.md) for results and limits.
 
 ## Generate and test locally
 
