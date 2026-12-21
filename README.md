@@ -1,77 +1,85 @@
 # SpendLens
 
-SpendLens reviews synthetic statements of outgoing INR payments, suggests categories and flags unusually large payments for review.
+SpendLens is a browser demo for someone looking back over their spending, such as a student checking travel costs or a renter comparing bills. It groups one fictional account’s outgoing INR payments by category and flags amounts that are unusually high for the same payee. You can trace each total to its payments and see why a payment was flagged.
 
-**Final scoring is complete.** The [evaluation report](docs/07-evaluation.md) covers the single held-out run at `4039a10`, including its limitations. The [captured output](docs/07-test-output.txt) is available for checking the published numbers without repeating the run.
+**Synthetic statements only.** Keep real bank data out of the demo. A flag asks you to check an amount. It says nothing about fraud or authorization.
 
-## Run locally
+[Final results](#final-results) · [Build story](docs/08-build-story.md) · [Documentation index](docs/README.md)
 
-Use Node.js 24.4.0 or later in the 24.x series and npm from the repository root.
+## Run the demo
+
+Use **Node.js 24.4.0 or later in the 24.x series** and npm. Run these commands from the repository root.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open the local URL printed by Vite. The demo loads automatically. Select a category to see its payments, then expand a description for the reasoning. **Open CSV** accepts synthetic statements up to 1 MiB. The file is processed in tab memory. If validation fails, the page shows up to 50 errors and withholds all totals. **Reset** clears the current file and filters and restores the demo.
+Open the local URL printed by Vite. The bundled [demo CSV](samples/demo.csv) loads automatically. You should see **127 payments totaling ₹2,98,260.20**. No account, API key or generated dataset is needed.
 
-**Demo limitation.** Of the ₹1,18,207.77 shown as Food, ₹94,875.18 (80.3%) comes from category guesses. Missing or conflicting clues default to Food, so the total can overstate spending on meals and groceries. Select Food and filter by **Guessed category** to inspect those payments. Choose **Flagged amount** to find unusually large payments. A payment can match either filter or both.
+1. Select **Food**, then **Guessed category** in the status filter. Expand the ₹21,500.00 Blue Arch payment. The name gives no clear category clue, so SpendLens guessed Food. The **From guesses** column shows that guesses account for ₹94,875.18 of the ₹1,18,207.77 Food total (80.3%).
+2. Select **Reset**, then **Flagged amount**. Expand the ₹516.98 Mint Kite payment. The nine earlier payments to that payee had a median of ₹112.71. Three times that is ₹338.13, so the payment was flagged.
+3. Select **36 payments with insufficient history** to see which amounts could not be checked.
 
-Run `npm run build` to create `dist/` for the `/spendlens/` base path. To preview that build locally, run `npm exec -- vite preview --base=/spendlens/`. No generated dataset is needed to run or build the page. See the [local regression and privacy checks](docs/03-regression.md) for results and limits.
+## Test, build and preview
 
-## Generate and test locally
+Stop the development server with Ctrl+C or use another terminal in the repository root.
 
 ```sh
-npm run generate
 npm test
-npm run evaluate -- dev
+npm run build
+npm exec -- vite preview
 ```
 
-Tests also work without generating files first. The generator replaces its named outputs on each run. The three fixed seeds in [scripts/accounts.js](scripts/accounts.js) each produce six months of payments for 30 development, 10 validation and 10 test accounts.
+The tests use Node’s built-in runner and work without a local `data/` directory. The build writes the static site to `dist/`. Open the preview URL printed by Vite at the **`/spendlens/`** path configured for GitHub Pages. Stop the preview with Ctrl+C.
 
-## Find a statement
+## Open a synthetic CSV
 
-The [demo CSV](samples/demo.csv) is a complete development statement. See the [CSV format](docs/01-understand.md#synthetic-statement). After generation, its source files are available locally.
+Choose **Open CSV** for a UTF-8 file up to **1 MiB**. Use one fictional account per file and include only outgoing purchases and bills. Leave out credits, refunds, reversals and transfers, including shared expenses. The app cannot infer payment purpose from a positive amount alone.
 
-- `data/4211/dev/statements/account-16.csv` contains only the five statement fields.
-- `data/4211/dev/keys/account-16.json` contains the true category, anomaly status, reason, original INR amount and underlying payee for each transaction.
+These two rows come from [samples/demo.csv](samples/demo.csv). Open the full file to include the earlier payment history.
 
-Match files by seed, split and account, then join on `transaction_id` within that pair. Keep the keys local for evaluation. Git ignores `data/` and Vite blocks it on the dev server.
+```csv
+transaction_id,timestamp,description,channel,amount_inr
+tx_xoekqafd,2026-01-11T16:18:00+05:30,"Glowgrd Electricity, Ref WNVKF",UPI,774.06
+tx_ltbrkcmh,2026-06-20T07:47:00+05:30,UPI/MINTKITE CAB,UPI,516.98
+```
 
-## Validate a statement
+Use exactly these five headers, each once. Include at least one payment and fill in every field.
 
-Import `parseStatement` from [src/core/parse-statement.js](src/core/parse-statement.js) in Node or the browser. Pass file bytes (`readFileSync(path)` or `await file.arrayBuffer()`) for strict UTF-8 validation. Already decoded strings also work.
+| Column | Required value |
+| --- | --- |
+| `transaction_id` | Text unique within the file. |
+| `timestamp` | ISO 8601 date and time with an explicit offset such as `+05:30` or `Z`. |
+| `description` | Fictional payment text. Quote fields containing commas, double quotes or newlines. Double any quotes inside a quoted field. |
+| `channel` | `UPI`, `CARD` or `NEFT`. |
+| `amount_inr` | Positive INR amount with exactly two decimal places, no currency symbol or grouping commas. Maximum `90071992547409.91`. |
 
-Success returns `{ ok: true, transactions }` in file order with `amount_paise` replacing `amount_inr`. Failure returns only `{ ok: false, errors }`. Each error has a row, field and message. The header is row 1. Quoted multiline values stay within one record. Trailing blank lines are ignored.
+Dates appear in India Standard Time (IST, UTC+05:30). Expand a description to see the original timestamp and offset. If validation fails, SpendLens withholds all totals and lists up to 50 errors. The header counts as row 1.
 
-## Suggest categories
+## How the rules work
 
-[categorize(description)](src/core/categorize.js) returns a normalized `payee`, one of six categories in `category`, a `needsReview` boolean indicating a category guess and a `reason`. A null payee has no usable name and must never be grouped with other payments. [Payee normalization](src/core/payees.js) handles channel prefixes, marked references and known spelling variants. Unrecognized names keep their own normalized text.
+**Categories.** SpendLens cleans up the description, matches known payees and spelling variants, then tries whole words such as “cafe” or “metro” if there is no exact match. Each payment goes into Food, Travel, Rent, Bills, Shopping or Other. Missing or conflicting clues lead to a **Guessed category** of Food, the most common development category. Totals use integer paise, so they can add up exactly even when a category is wrong.
 
-Exact payee matches take priority over whole words. Missing or conflicting clues produce a Food suggestion labeled **Guessed category**. Food is the most frequent category across all development seeds. Other remains a spending category. The prediction code sees only the description.
+**Amounts.** SpendLens looks for at least three earlier payments in this file with the same payee name after cleanup. It flags an amount only when it is **greater than 3× the earlier median**. The median is the middle amount in sorted order, or the average of the middle two. Payments at the same instant cannot supply history to each other. Earlier flagged amounts stay in history. Missing names and short histories give **Insufficient history** and no flag.
 
-## Flag unusually large payments
+The checks are independent. A payment can have a guessed category, a flagged amount, both or neither. See the [shared analysis code](src/core/) for the rules used by the browser and local evaluator.
 
-Call [detectAnomalies(transactions, options)](src/core/detect-anomalies.js) once per parsed statement. It returns decisions in chronological order by default. The ledger uses `newestFirst: true`. Both orders keep transaction IDs ascending within equal instants. The detector scores every tied payment before adding any of them to history, even when the timestamps use different offsets.
+## Privacy
 
-The date range, ledger and flags show India Standard Time (IST, UTC+05:30). Expanding a payment shows the original timestamp and offset from the CSV. The two dates can differ near midnight.
+The app reads a selected file in tab memory. It has no upload endpoint or analytics and uses local assets. It does not send or save filenames, contents, errors or results. Replacing the file or leaving the page clears the current analysis. **Reset** clears the file and filters and restores the demo. The [automated browser checks](docs/03-regression.md#privacy-and-build) cover a local production preview.
 
-The [frozen settings](src/core/settings.js) require 3 earlier payments and a 3× multiplier. A shorter history gives `insufficient history` and no flag. Missing payee names never share history.
+## Final results
 
-The detector flags only amounts strictly above the multiplier times the median of earlier payments to that normalized payee. It averages the middle pair for an even count without rounding. Each flag explains the current amount, earlier count, median, multiplier and cutoff. Previously flagged payments stay in history at their visible amounts. A flag asks for review and says nothing about fraud.
+**These numbers belong to commit `4039a10`.** The single held-out run covered 30 synthetic accounts with 5,900 payments, including 134 amounts deliberately increased by the generator. The [review fixes](docs/08-build-story.md), including faster median calculations and a correction to payee matching, came after scoring. The current code has not been rescored on those accounts.
 
-## Check development results
+| Measure | Held-out result |
+| --- | --- |
+| Category accuracy | 5,036 of 5,900 correct (85.36%). Macro-F1 was 0.8109, weighting all six categories equally. |
+| Accuracy by payee familiarity | 4,659 of 5,259 correct (88.59%) for payees seen in development. Only 377 of 641 (58.81%) for unfamiliar payees, tying keywords alone. |
+| Flag precision | 41 of 45 flags matched planted increases (91.11%). Four were false alarms. |
+| Flag recall | 41 of 134 planted increases found (30.60%). The detector missed 93, including 84 with insufficient history. |
 
-After generation, `npm run evaluate -- dev` prints counts, accuracy, macro-F1, class scores and confusion matrices per seed and overall. It includes guesses and compares the rules with always choosing the development majority and with using keywords alone. The keyword baseline uses the same text cleanup and fallback without resolving aliases.
+**Most planted increases went unflagged.** The detector lacked enough history for 3,237 of 5,900 payments. The simpler rule of flagging everything above ₹2,000.00 caught 67 increases but raised 194 false alarms. These results measure agreement with synthetic labels only. They cannot establish performance on real statements.
 
-The same command reports anomaly precision, recall, true flags, false flags, misses and insufficient history. Its exploratory sweep compares 2×, 3× and 4× medians with the amount-only baseline, now set to strictly above ₹2,000. Injections with insufficient history count as misses. A zero denominator prints as `undefined`.
-
-The first development run covered 90 synthetic accounts. The rules got 15,013 of 16,087 payments right. Of 2,862 category guesses, 1,074 incorrectly went to Food. For instance, the bare names “Blue Arch” and “BlueArch” lack a clear business clue. All 13,225 confident matches used known payees, so this run provides no evidence about the combined rules' keyword fallback on unfamiliar payees. The development data was used to write the rules.
-
-At 3×, the detector found 176 of 313 injections and raised 45 false flags. A separate check of development labels after prediction traced all 45 to planned appliance purchases. Of 137 misses, 49 had fewer than three earlier payments even for the underlying payee, 57 lost history because aliases stayed separate, and 31 did not exceed the cutoff. For example, “Liltbeam” and “Liltbeam Fiber” currently have separate histories.
-
-## Reproduce validation
-
-With the validation files in place, run `npm run evaluate -- validation`. This compares the current categorizer with both baselines and applies the [precommitted rule](docs/04-validation-rule.md) separately to the payee and amount-only candidates. The [validation tables](docs/05-validation-results.md) show the original selection.
-
-After validation the owner chose 3 earlier payments and 3× the median for better recall, overriding the rule's 5 and 2× selection. The [freeze record](docs/06-freeze.md) documents that decision and the accepted ₹2,000 baseline. See the [final results](docs/07-evaluation.md) for the completed run.
+See the [evaluation report](docs/07-evaluation.md) for per-seed results, baselines and limitations, or inspect the [captured output](docs/07-test-output.txt) without repeating the run.
