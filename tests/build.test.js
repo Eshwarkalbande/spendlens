@@ -4,15 +4,28 @@ import { tmpdir } from 'node:os'
 import { join, relative } from 'node:path'
 import test from 'node:test'
 import { build } from 'vite'
+import pkg from '../package.json' with { type: 'json' }
 
-test('the production site ships only the demo and no answer keys', async t => {
+test('the production site resolves assets under /spendlens/ and ships only the demo', async t => {
+  // Keep this API build equivalent to the npm script, including the configured base.
+  assert.equal(pkg.scripts.build, 'vite build')
   const outDir = mkdtempSync(join(tmpdir(), 'spendlens-build-'))
   t.after(() => rmSync(outDir, { recursive: true, force: true }))
   const { output } = await build({
-    base: '/spendlens/',
     logLevel: 'silent',
     build: { outDir, emptyOutDir: false },
   })
+  const html = readFileSync(join(outDir, 'index.html'), 'utf8')
+  const assets = new Set()
+  for (const [, url] of html.matchAll(/\b(?:href|src)=["']([^"']+)["']/g)) {
+    if (url.startsWith('#') || url.startsWith('data:')) continue
+    assert.match(url, /^\/spendlens\/assets\//)
+    const path = url.slice('/spendlens/'.length)
+    assert.ok(output.some(item => item.fileName === path), 'Missing asset ' + url)
+    assets.add(path.split('.').at(-1))
+  }
+  assert.ok(assets.has('js') && assets.has('css'), 'Missing script or stylesheet')
+
   for (const chunk of output.filter(item => item.type === 'chunk')) {
     for (const id of chunk.moduleIds) {
       assert.doesNotMatch(relative('.', id).replaceAll('\\', '/'), /^(data|scripts)\//)

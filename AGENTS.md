@@ -4,7 +4,7 @@ Read [the decisions](docs/00-decisions.md), [scope and schema](docs/01-understan
 
 ## Commands
 
-Run from the repository root with Node.js 24 and npm.
+Run from the repository root with Node.js 24.4.0 or later in the 24.x series and npm.
 
 - `npm ci` installs the locked dependencies. Commit the lockfile with dependency changes.
 - `npm run generate` writes the fixed synthetic datasets under `data/`. Reruns replace the matching files.

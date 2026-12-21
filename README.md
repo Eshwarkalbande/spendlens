@@ -6,7 +6,7 @@ SpendLens reviews synthetic statements of outgoing INR payments, suggests catego
 
 ## Run locally
 
-Use Node.js 24 and npm from the repository root.
+Use Node.js 24.4.0 or later in the 24.x series and npm from the repository root.
 
 ```sh
 npm ci
