@@ -4,7 +4,7 @@ SpendLens is a browser demo for someone looking back over their spending, such a
 
 **Synthetic statements only.** Keep real bank data out of the demo. A flag asks you to check an amount. It says nothing about fraud or authorization.
 
-[Final results](#final-results) · [Build story](docs/08-build-story.md) · [Documentation index](docs/README.md)
+[Live demo](https://eshwarkalbande.github.io/spendlens/) · [Final results](#final-results) · [Build story](docs/08-build-story.md) · [Documentation index](docs/README.md)
 
 ## Run the demo
 
