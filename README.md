@@ -33,6 +33,12 @@ npm exec -- vite preview
 
 The tests use Node’s built-in runner and work without a local `data/` directory. The build writes the static site to `dist/`. Open the preview URL printed by Vite at the **`/spendlens/`** path configured for GitHub Pages. Stop the preview with Ctrl+C.
 
+## GitHub Pages and pull requests
+
+The [Pages workflow](.github/workflows/pages.yml) tests and builds on pushes to `master` and manual runs. Only `master` can deploy. The [read-only pull request check](.github/workflows/pr-checks.yml) runs `npm ci`, `npm test` and `npm run build` for PRs targeting `master` without deploying. All 65 tests passed. The check on [PR #1](https://github.com/Eshwarkalbande/spendlens/pull/1) and the deployment after merge both passed.
+
+Codex [checked the live demo](docs/08-build-story.md#stage-7--deploy) in Chromium, covering totals, filters, guess markers, CSV imports, reset, reload and privacy. Codex repeated the import and reset checks offline. A physical phone, a real screen reader and other browser engines remain untested.
+
 ## Open a synthetic CSV
 
 Choose **Open CSV** for a UTF-8 file up to **1 MiB**. Use one fictional account per file and include only outgoing purchases and bills. Leave out credits, refunds, reversals and transfers, including shared expenses. The app cannot infer payment purpose from a positive amount alone.

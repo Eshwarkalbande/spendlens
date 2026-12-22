@@ -37,3 +37,19 @@ These changes came **after scoring**. The published results still describe `4039
 ## Stage 6 · Document
 
 The [README](../README.md) walks through a category guess and a flagged payment from the bundled statement. The [index](README.md) connects the original plan, validation decision and final results so readers can follow the evidence without repeating the held-out run.
+
+## Stage 7 · Deploy
+
+Commit `f3c7892` fixed Indian digit grouping in flag explanations. Commit `2dc949f` added the [GitHub Pages workflow](../.github/workflows/pages.yml). The first deployment failed with HTTP 404. The rerun passed after Pages setup. Commit `5db03ae` added the [live demo](https://eshwarkalbande.github.io/spendlens/) to the README.
+
+Codex used Playwright in Chromium to check the live site.
+
+- The demo showed 127 payments totaling ₹2,98,260.20. Codex checked every page of all six category filters and confirmed the counts. At viewport widths of 1280 px and 390 px, the **Guessed category** marker was visible without expanding the payment.
+- A valid synthetic CSV loaded. An invalid amount triggered a row error and cleared totals and transactions. Reset and reload restored the demo. Codex repeated the import and reset checks offline.
+- Statement processing produced no observed network requests or WebSocket connections. Browser storage and cookies stayed empty. Codex observed no console errors or uncaught JavaScript errors.
+
+A physical phone, a real screen reader and other browser engines remain untested.
+
+## Stage 8 · Automate
+
+Commit `db5a714` added a [read-only check](../.github/workflows/pr-checks.yml) that runs `npm ci`, `npm test` and `npm run build` on pull requests targeting `master` without deploying. [PR #1](https://github.com/Eshwarkalbande/spendlens/pull/1) merged as `4155b2b`. All 65 tests passed. The PR check and the subsequent Pages deployment both passed.
